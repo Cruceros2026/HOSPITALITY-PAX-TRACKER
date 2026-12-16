@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ============ VERSIÓN 85 — 15/12/2026 ============ -->
-<!-- v85: 🪪 foto de pasaporte para TODOS (aparte de visas): botón por pasajero que abre la cámara y guarda solo, vista de la foto, ronda "siguiente sin pasaporte", filtro, descarga Word solo Booking + foto. Descarga de visas (Word) también queda solo Booking + foto. Fotos en passportPhotos/<key> (aparte, se bajan solo al abrir/descargar) -->
+<!-- v85: 🪪 foto de pasaporte para TODOS (aparte de visas): botón por pasajero que abre la cámara y guarda solo, vista de la foto, contador de cuántos faltan, filtro, descarga Word solo Booking + foto. Descarga de visas (Word) también queda solo Booking + foto. Fotos en passportPhotos/<key> (aparte, se bajan solo al abrir/descargar) -->
 <!-- v84: 🔗 repetidos: NO se consideran la misma persona si el apellido/nombre se diferencia en un sufijo Jr / Sr / II / III / IV (padre e hijo, ej. Morgan Schuessler y Morgan Schuessler III) -->
 <!-- v83: Title (Mr / Mrs / Ms) desde la columna "Title" de la Master Completa, delante de todos los nombres (tarjetas, filtros, exportes, logs) -->
 <!-- v82: filtro 🛂 por estado de visa (OK / revisar / pendiente / con foto / sin foto) + botón "↻ Entregar de nuevo" en los ya entregados -->
@@ -757,9 +757,9 @@
       <button class="btn" id="ppTakeBtn" style="flex:1; min-width:160px; font-size:15px; padding:12px;" onclick="document.getElementById('ppFile').click()">📷 Tomar foto</button>
       <button class="btn ghost small" id="ppDelBtn" onclick="deletePassportPhoto()">🗑 Borrar foto</button>
     </div>
-    <div class="modal-actions">
+    <div class="modal-actions" style="justify-content:space-between; align-items:center;">
+      <span id="ppLeft" style="font-size:13px; font-weight:800; color:#2E5E8C;"></span>
       <button class="btn ghost" onclick="closePassport()">Cerrar</button>
-      <button class="btn secondary" id="ppNextBtn" onclick="nextPassport()">Siguiente sin pasaporte →</button>
     </div>
   </div>
 </div>
@@ -5175,36 +5175,12 @@ function renderPassportBar(){
   const n = all.filter(hasPassport).length, falta = all.length - n;
   box.innerHTML = '<div class="pp-bar"><span>🪪 Pasaportes: ' + n + ' de ' + all.length + ' con foto' + (falta ? ' · faltan ' + falta : ' ✅') + '</span>' +
     '<span style="display:flex; gap:6px; flex-wrap:wrap;">' +
-    (falta && !isReadOnly() ? '<button class="btn small" style="background:#2E5E8C;" onclick="startPassportRound()">▶ Ronda de pasaportes</button>' : '') +
     (n ? '<button class="btn ghost small" onclick="exportPassports()">⬇ Descargar</button>' : '') + '</span></div>';
 }
-function ppOrderKeys(){
-  // Orden en que se ven las tarjetas en pantalla (respeta filtros y pestaña de hotel)
-  const ks = [];
-  document.querySelectorAll('#paxList [onclick^="openPassport("]').forEach(b => {
-    const m = /openPassport\('([^']+)'\)/.exec(b.getAttribute('onclick')); if(m && !ks.includes(m[1])) ks.push(m[1]);
-  });
-  Object.keys(passengersDb).forEach(k => { if(!ks.includes(k)) ks.push(k); });
-  return ks;
-}
-function nextMissingPassport(after){
-  const ks = ppOrderKeys();
-  const start = after ? ks.indexOf(after) + 1 : 0;
-  for(let i = 0; i < ks.length; i++){
-    const k = ks[(start + i) % ks.length];
-    if(k !== after && passengersDb[k] && !hasPassport(passengersDb[k])) return k;
-  }
-  return null;
-}
-function startPassportRound(){
-  const k = nextMissingPassport(null);
-  if(!k){ alert('Todos los pasajeros tienen foto de pasaporte. ✅'); return; }
-  openPassport(k);
-}
-function nextPassport(){
-  const k = nextMissingPassport(ppKey);
-  if(!k){ alert('No quedan pasajeros sin foto de pasaporte. ✅'); closePassport(); return; }
-  openPassport(k);
+function ppUpdateLeft(){
+  const all = Object.values(passengersDb), falta = all.filter(x => !hasPassport(x)).length;
+  const el = document.getElementById('ppLeft');
+  if(el) el.textContent = falta ? ('🪪 Faltan ' + falta + ' de ' + all.length + ' pasajeros') : '🪪 Todos con foto ✅';
 }
 function closePassport(){ ppKey = null; closeModal('passportModal'); }
 function ppRender(data, msg){
@@ -5223,8 +5199,7 @@ function openPassport(key){
   const cab = hist.length ? hist[hist.length-1].cabin : '';
   document.getElementById('ppPax').textContent = displayName(p);
   document.getElementById('ppSub').textContent = 'Booking ' + (p.booking||'—') + (cab && cab !== '—' ? ' · Cabina ' + cab : '');
-  const left = Object.values(passengersDb).filter(x => !hasPassport(x)).length;
-  document.getElementById('ppNextBtn').textContent = 'Siguiente sin pasaporte → (' + Math.max(0, left - (hasPassport(p) ? 0 : 1)) + ')';
+  ppUpdateLeft();
   openModal('passportModal');
   if(hasPassport(p)){
     ppRender(null, 'Cargando foto…');
@@ -5257,7 +5232,7 @@ async function handlePassportFile(e){
       ['passengers/'+key+'/passport']: {hasPhoto:true, ts, staff}
     });
     logActivity('Foto de pasaporte', '', displayName(passengersDb[key]));
-    if(ppKey === key) document.getElementById('ppNextBtn').textContent = 'Siguiente sin pasaporte → (' + Object.values(passengersDb).filter(x => !hasPassport(x)).length + ')';
+    ppUpdateLeft();
     if(ppKey === key) ppRender(data, '<span style="color:#1E8449;">✅ Guardada.</span> Revisa que se lea bien; si no, presiona "Repetir foto".');
   }catch(err){
     alert('No se pudo guardar la foto. Revisa tu conexión e intenta de nuevo.');
@@ -5272,6 +5247,7 @@ async function deletePassportPhoto(){
   try{
     await commitUpdates({['passportPhotos/'+key]: null, ['passengers/'+key+'/passport']: null});
     logActivity('Foto de pasaporte borrada', '', displayName(passengersDb[key]));
+    ppUpdateLeft();
     if(ppKey === key) ppRender(null, 'Foto borrada.');
   }catch(e){ alert('No se pudo borrar. Revisa tu conexión.'); }
 }
