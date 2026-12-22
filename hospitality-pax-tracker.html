@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- ============ VERSIÓN 86 — 16/12/2026 ============ -->
+<!-- ============ VERSIÓN 87 — 21/12/2026 ============ -->
+<!-- v87: se quita la foto de pasaporte de la pantalla (no implementada aún). Columna "Tipo" (GUEST/STAFF/JM): contadores y lista muestran PASAJEROS por defecto; staff/JM aparte. Cada carga marca loadId: los registros que no vienen en la última planilla quedan aparte (no inflan los contadores) -->
 <!-- v86: hora de Pick Up: se convierte a HH:MM al cargar (Excel la guarda como fracción del día, ej. 0.2916 = 07:00) y se corrige al mostrar las ya cargadas -->
 <!-- v85: 🪪 foto de pasaporte para TODOS (aparte de visas): botón por pasajero que abre la cámara y guarda solo, vista de la foto, contador de cuántos faltan, filtro, descarga Word solo Booking + foto. Descarga de visas (Word) también queda solo Booking + foto. Fotos en passportPhotos/<key> (aparte, se bajan solo al abrir/descargar) -->
 <!-- v84: 🔗 repetidos: NO se consideran la misma persona si el apellido/nombre se diferencia en un sufijo Jr / Sr / II / III / IV (padre e hijo, ej. Morgan Schuessler y Morgan Schuessler III) -->
@@ -13,7 +14,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hospitality Pax Tracker v86</title>
+<title>Hospitality Pax Tracker v87</title>
 
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -314,7 +315,7 @@
     <img class="cover-logo" src="data:image/png;base64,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" alt="ILS Tours">
     <div class="cover-title-row">
       <h1>🚢 Hospitality Pax Tracker</h1>
-      <span class="cover-version-badge">v86</span>
+      <span class="cover-version-badge">v87</span>
     </div>
     <p class="lead">Esta planilla centraliza el trabajo de hospitalidad: la Planilla Master Completa, el Cabin Manifest, sus updates y las actualizaciones de la lista de Visa &amp; Documents Check — todo sincronizado en vivo con tu equipo.</p>
     <div class="login-info-box">Escribe tu nombre, tu rol y el Voyage Code, y presiona Continuar.</div>
@@ -398,7 +399,7 @@
 <div id="app">
 <header class="top">
   <div>
-    <h1 id="tripTitle" style="display:inline;">Hospitality Pax Tracker</h1> <span style="font-size:10px;color:#9FC1D6;font-weight:700;">v86</span>
+    <h1 id="tripTitle" style="display:inline;">Hospitality Pax Tracker</h1> <span style="font-size:10px;color:#9FC1D6;font-weight:700;">v87</span>
     <div class="sub" id="tripSub">Sin configurar aún</div>
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
@@ -531,7 +532,6 @@
       <button class="btn ghost small" onclick="exportGeneral()">📄 Descargar reporte general (Word)</button>
       <button class="btn ghost small" onclick="exportPaxExcel()">📊 Descargar pasajeros (Excel)</button>
       <button class="btn ghost small" onclick="exportVisas()">🛂 Descargar visas: Booking + foto (Word)</button>
-      <button class="btn ghost small" onclick="exportPassports()">🪪 Descargar pasaportes: Booking + foto (Word)</button>
       <button class="btn ghost small" onclick="exportVisaZip()">📷 Descargar fotos de visa (ZIP)</button>
       <button class="btn danger small" id="clearAllVisasBtn" onclick="clearAllVisas()" title="Por si se marcó visa a todos por error (ej. una columna mal mapeada)">🗑 Quitar visa a todos los marcados</button>
     </div>
@@ -619,7 +619,7 @@
   <div id="tabPax">
   <div id="staffBoard"></div>
   <div id="dupBanner"></div>
-  <div id="passportBar"></div>
+  <div id="oldLoadBanner"></div>
   <div class="panel">
     <div class="toprow" style="margin-bottom:10px;">
       <h2 style="margin:0;">Pasajeros <span class="counter" id="paxCount"></span></h2>
@@ -643,6 +643,12 @@
       <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
         <input type="checkbox" id="onlyReq" onchange="render()"> <span id="onlyReqLbl">⭐ Con requerimientos (0)</span>
       </label>
+      <select id="tipoFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:700; display:none;">
+        <option value="guest">👥 Pasajeros</option>
+        <option value="staff">👔 Staff y JM</option>
+        <option value="old">❔ No vienen en la última planilla</option>
+        <option value="all">Todos los registros</option>
+      </select>
       <select id="visaFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
         <option value="">🛂 Estado visa: todos</option>
         <option value="ok">✅ Visa OK (chequeada)</option>
@@ -656,11 +662,6 @@
         <option value="any">👑 Solo VIP (VIP y 3VIP)</option>
         <option value="3VIP">👑 Solo 3VIP</option>
         <option value="VIP">👑 Solo VIP (sin 3VIP)</option>
-      </select>
-      <select id="ppFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
-        <option value="">🪪 Pasaporte: todos</option>
-        <option value="si">🪪 Con foto de pasaporte</option>
-        <option value="no">🪪 Sin foto de pasaporte</option>
       </select>
       <select id="wowFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
         <option value="">✨ WOW / 📌 comentario: todos</option>
@@ -742,25 +743,6 @@
     <div class="modal-actions">
       <button class="btn ghost" onclick="closeModal('mgInfoModal')">Cancelar</button>
       <button class="btn" onclick="saveMgInfo()">Guardar aviso</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-bg" id="passportModal">
-  <div class="modal" style="max-width:560px;">
-    <h3>🪪 Pasaporte</h3>
-    <div id="ppPax" style="font-size:15px; font-weight:800; color:#0F2A43;"></div>
-    <div id="ppSub" class="counter" style="margin-bottom:8px;"></div>
-    <div id="ppImgBox" style="min-height:120px; display:flex; align-items:center; justify-content:center; background:#F6F8FA; border-radius:10px; padding:8px;"></div>
-    <div id="ppStatus" class="counter" style="margin-top:6px; text-align:center; font-weight:700;"></div>
-    <input type="file" id="ppFile" accept="image/*" capture="environment" style="display:none;" onchange="handlePassportFile(event)">
-    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-      <button class="btn" id="ppTakeBtn" style="flex:1; min-width:160px; font-size:15px; padding:12px;" onclick="document.getElementById('ppFile').click()">📷 Tomar foto</button>
-      <button class="btn ghost small" id="ppDelBtn" onclick="deletePassportPhoto()">🗑 Borrar foto</button>
-    </div>
-    <div class="modal-actions" style="justify-content:space-between; align-items:center;">
-      <span id="ppLeft" style="font-size:13px; font-weight:800; color:#2E5E8C;"></span>
-      <button class="btn ghost" onclick="closePassport()">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1048,6 +1030,7 @@
     <div id="mapRow20" style="margin-top:10px; display:none;"><label id="mapLbl20">Columna 20</label><select id="mapSel20" onchange="updateMapPreview()"></select></div>
     <div id="mapRow21" style="margin-top:10px; display:none;"><label id="mapLbl21">Columna 21</label><select id="mapSel21" onchange="updateMapPreview()"></select></div>
     <div id="mapRow22" style="margin-top:10px; display:none;"><label id="mapLbl22">Columna 22</label><select id="mapSel22" onchange="updateMapPreview()"></select></div>
+    <div id="mapRow23" style="margin-top:10px; display:none;"><label id="mapLbl23">Columna 23</label><select id="mapSel23" onchange="updateMapPreview()"></select></div>
     <div id="mapPreview" style="margin-top:12px; font-size:11.5px; background:#F7FAFB; border-radius:6px; padding:8px 10px; display:none;"></div>
     <div class="modal-actions">
       <button class="btn ghost" onclick="cancelMap()">Cancelar</button>
@@ -1695,7 +1678,7 @@ function mgBase(){
   const it = getItinerary();
   const dv = document.getElementById('mgDay') ? document.getElementById('mgDay').value : '';
   const dayNum = dv === '' ? null : parseInt(dv, 10);
-  return Object.keys(passengersDb).map(k => [k, passengersDb[k]]).filter(([k,p]) => dayNum === null || arrivalInfo(p, it).rel === dayNum)
+  return poolKeys().map(k => [k, passengersDb[k]]).filter(([k,p]) => dayNum === null || arrivalInfo(p, it).rel === dayNum)
     .sort((a,b) => ((typeof a[1].order === 'number' ? a[1].order : 1e9) - (typeof b[1].order === 'number' ? b[1].order : 1e9)) || (a[1].apellido||'').localeCompare(b[1].apellido||''));
 }
 function renderMg(){
@@ -1704,7 +1687,7 @@ function renderMg(){
   const base = mgBase();
   setCnt('cntMgPending', base.filter(([k,p]) => !(p.mgGreet && p.mgGreet.done)).length);
   setCnt('cntMgInfo', base.filter(([k,p]) => p.mgInfo && p.mgInfo.text).length);
-  setSelCounts('mgDay', DAY_LABELS, dayCounts(Object.keys(passengersDb).map(k => passengersDb[k]), getItinerary()));
+  setSelCounts('mgDay', DAY_LABELS, dayCounts(poolKeys().map(k => passengersDb[k]), getItinerary()));
   const q = normalize(document.getElementById('mgSearch').value);
   const onlyP = document.getElementById('mgOnlyPending').checked, onlyI = document.getElementById('mgOnlyInfo').checked;
   const done = base.filter(([k,p]) => p.mgGreet && p.mgGreet.done).length, total = base.length, left = total - done;
@@ -3001,6 +2984,7 @@ async function loadPassengerRows(rows, bookingKey, nombreKey, apellidoKey, cabin
   let removedKeys = {}, skippedRemoved = 0;
   try{ const rs = await opRef(currentVoyage, 'removed').once('value'); removedKeys = rs.val() || {}; }catch(e){}
   let orderIdx = 0, fuzzyMatched = 0;
+  const LOAD_ID = Date.now();   // v87: marca qué pasajeros vienen en esta planilla
   const exactKeys = new Set(), usedKeys = new Set();
   rows.forEach(r=>{
     const b = String(r[bookingKey] === undefined ? '' : r[bookingKey]).trim(); if(!b) return;
@@ -3019,6 +3003,7 @@ async function loadPassengerRows(rows, bookingKey, nombreKey, apellidoKey, cabin
     }
     if(usedKeys.has(k)) return;
     usedKeys.add(k);
+    updates['passengers/'+k+'/loadId'] = LOAD_ID;
     const existing = passengersDb[k];
     updates['passengers/'+k+'/order'] = orderIdx++;
     if(existing){
@@ -3062,7 +3047,7 @@ async function loadPassengerRows(rows, bookingKey, nombreKey, apellidoKey, cabin
       const v = fmtTimeCell(r[extra.ftime]);
       if(v) updates['passengers/'+k+'/flightTime'] = v;
     }
-    [['arrival','arrivalRaw'],['vip','vip'],['remarks','remarks'],['hotelc','hotelComments'],['transc','transferComments'],['room','roomConfig'],['phone','phone'],['cormo','cormorantRoom'],['tag','luggageTag'],['hpwi','hotelPwi'],['hscl','hotelScl'],['title','title']].forEach(pair=>{
+    [['arrival','arrivalRaw'],['vip','vip'],['remarks','remarks'],['hotelc','hotelComments'],['transc','transferComments'],['room','roomConfig'],['phone','phone'],['cormo','cormorantRoom'],['tag','luggageTag'],['hpwi','hotelPwi'],['hscl','hotelScl'],['title','title'],['tipo','tipo']].forEach(pair=>{
       if(!extra[pair[0]]) return;
       const raw = r[extra[pair[0]]];
       const v = (raw === undefined || raw === null) ? '' : String(raw).trim();
@@ -3327,6 +3312,7 @@ function openMapModal(headers, rows, mode){
       l13:'Columna Hotel Comments — opcional', g13: findColPriority(headers, ['hotel comment']),
       l14:'Columna Transfer Comments — opcional', g14: findColPriority(headers, ['transfer comment']),
       l22:'Columna Title (Mr / Mrs / Ms) — aparece delante del nombre de cada pasajero', g22: findColExact(headers, ['title','salutation','tratamiento','titulo','title name']) || findColPriority(headers, ['salutation','tratamiento']),
+      l23:'Columna Tipo (GUEST / STAFF / JOURNEY MANAGER) — separa a los pasajeros del staff en los contadores', g23: findColExact(headers, ['tipo','type','pax type','tipo pax']),
       l21:'Columna Hotel en Santiago (separa a los pasajeros en pestañas por hotel) — opcional', g21: guessHotelCol(headers),
       l20:'Columna Hotel PWI (define quién va al Cormorant) — opcional', g20: findColPriority(headers, ['hotel pwi','pwi hotel','hotel puerto williams','hotel wpu']),
       l18:'Columna Pick Up (hora de salida del bus) — opcional', g18: findColExact(headers, ['pick up','pickup']) || findColPriority(headers, ['pick up','pickup']),
@@ -3352,7 +3338,7 @@ function openMapModal(headers, rows, mode){
     document.getElementById('mapRow6').style.display = 'none';
     fillMapSelect('mapSel5', headers, null);
     fillMapSelect('mapSel6', headers, null);
-    [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].forEach(n=>{ document.getElementById('mapRow'+n).style.display='none'; fillMapSelect('mapSel'+n, headers, null); });
+    [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].forEach(n=>{ document.getElementById('mapRow'+n).style.display='none'; fillMapSelect('mapSel'+n, headers, null); });
   } else if(mode === 'pax'){
     document.getElementById('mapLbl4').textContent = cfg.l4;
     fillMapSelect('mapSel4', headers, cfg.g4);
@@ -3363,12 +3349,12 @@ function openMapModal(headers, rows, mode){
     document.getElementById('mapLbl6').textContent = cfg.l6;
     fillMapSelect('mapSel6', headers, cfg.g6);
     document.getElementById('mapRow6').style.display = 'block';
-    [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].forEach(n=>{ document.getElementById('mapLbl'+n).textContent = cfg['l'+n]; fillMapSelect('mapSel'+n, headers, cfg['g'+n]); document.getElementById('mapRow'+n).style.display='block'; });
+    [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].forEach(n=>{ document.getElementById('mapLbl'+n).textContent = cfg['l'+n]; fillMapSelect('mapSel'+n, headers, cfg['g'+n]); document.getElementById('mapRow'+n).style.display='block'; });
   } else {
     document.getElementById('mapRow4').style.display = 'none';
     document.getElementById('mapRow5').style.display = 'none';
     document.getElementById('mapRow6').style.display = 'none';
-    [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].forEach(n=>{ document.getElementById('mapRow'+n).style.display='none'; fillMapSelect('mapSel'+n, headers, null); });
+    [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].forEach(n=>{ document.getElementById('mapRow'+n).style.display='none'; fillMapSelect('mapSel'+n, headers, null); });
     fillMapSelect('mapSel4', headers, null);
     fillMapSelect('mapSel5', headers, null);
     fillMapSelect('mapSel6', headers, null);
@@ -3455,7 +3441,7 @@ async function confirmMap(){
     const c7flight = document.getElementById('mapSel7').value || null;
     const c8ftime = document.getElementById('mapSel8').value || null;
     const c9bus = document.getElementById('mapSel9').value || null;
-    const xk = {}; [['arrival',10],['vip',11],['remarks',12],['hotelc',13],['transc',14],['room',15],['phone',16],['cormo',17],['pick',18],['tag',19],['hpwi',20],['hscl',21],['title',22]].forEach(a=>{ xk[a[0]] = document.getElementById('mapSel'+a[1]).value || null; });
+    const xk = {}; [['arrival',10],['vip',11],['remarks',12],['hotelc',13],['transc',14],['room',15],['phone',16],['cormo',17],['pick',18],['tag',19],['hpwi',20],['hscl',21],['title',22],['tipo',23]].forEach(a=>{ xk[a[0]] = document.getElementById('mapSel'+a[1]).value || null; });
     if(c5visa){
       const visaValues = rows.map(r => String(r[c5visa] === undefined ? '' : r[c5visa]).trim());
       const visaCount = visaValues.filter(isVisaNeededValue).length;
@@ -3900,7 +3886,8 @@ async function saveHotelChange(revert){
 }
 
 function updateFilterCounts(){
-  const all = Object.keys(passengersDb).map(k => passengersDb[k]);
+  updateTipoFilter();
+  const all = poolKeys().map(k => passengersDb[k]);
   updateClaimFilter(all);
   const it = getItinerary();
   setCnt('cntChanges', all.filter(p => getHistArray(p).length >= 2).length);
@@ -3965,7 +3952,7 @@ function contCardHtml(p, key, c){
       ? '<div style="margin-top:4px; font-weight:700; color:#1E6B3E;">📣 Avisado por ' + escapeHtml(p.contNotice.staff||'') + ' — ' + escapeHtml(p.contNotice.ts||'') +
           (isReadOnly() ? '' : ' · <a href="#" onclick="toggleContNotice(\'' + key + '\', false);return false;">deshacer</a>') + '</div>'
       : (stale ? '<div style="margin-top:4px; font-weight:700; color:#B35400;">⚠ Se le avisó un horario anterior — hay que volver a avisarle</div>' : '') +
-        (isReadOnly() ? '' : '<div style="margin-top:6px;"><button class="btn small" style="background:#B0281A;" onclick="toggleContNotice(\'' + key + '\', true)">📣 Avisado de la nueva hora</button></div>')) +
+        (isReadOnly() ? '' : '<div style="margin-top:6px;"><button class="btn small" style="background:#B0281A;" onclick="toggleContNotice(\'' + key + '\', true)">📣 Marcar como avisado</button></div>')) +
   '</div>';
 }
 async function toggleContNotice(key, on){
@@ -3981,6 +3968,37 @@ async function toggleContNotice(key, on){
 /* v82 — PASAJEROS REPETIDOS
    Mismo booking (normalizado) y nombre compatible: las palabras del nombre más corto
    están todas en el más largo (ej. "SMITH JOHN" vs "SMITH JOHN PAUL"), sin títulos. */
+/* v87 — Pasajeros vs staff/JM vs registros que no vienen en la última planilla */
+function isStaffPax(p){
+  const t = normalize(p && p.tipo || '');
+  if(t) return !/guest|pasaj|pax|huesp/.test(t);
+  return /staff|jrny|journey|captain|capitan/i.test(String(p && p.booking || ''));
+}
+function latestLoadId(){
+  let m = 0; for(const k in passengersDb){ const v = passengersDb[k] && passengersDb[k].loadId; if(typeof v === 'number' && v > m) m = v; }
+  return m;
+}
+function notInLastLoad(p, latest){ return !!latest && !((p && p.loadId) >= latest); }
+function poolMode(){ const el = document.getElementById('tipoFilter'); return (el && el.value) || 'guest'; }
+function inPool(p, mode, latest){
+  mode = mode || poolMode(); if(latest === undefined) latest = latestLoadId();
+  if(mode === 'all') return true;
+  const old = notInLastLoad(p, latest);
+  if(mode === 'old') return old;
+  if(old) return false;
+  return mode === 'staff' ? isStaffPax(p) : !isStaffPax(p);
+}
+function poolKeys(){ const mode = poolMode(), latest = latestLoadId(); return Object.keys(passengersDb).filter(k => passengersDb[k] && inPool(passengersDb[k], mode, latest)); }
+function updateTipoFilter(){
+  const sel = document.getElementById('tipoFilter'); if(!sel) return;
+  const latest = latestLoadId(), all = Object.values(passengersDb);
+  const c = {guest:0, staff:0, old:0, all:all.length};
+  all.forEach(p => { if(notInLastLoad(p, latest)) c.old++; else if(isStaffPax(p)) c.staff++; else c.guest++; });
+  sel.style.display = (c.staff || c.old) ? '' : 'none';
+  setSelCounts('tipoFilter', {guest:'👥 Pasajeros', staff:'👔 Staff y JM', old:'❔ No vienen en la última planilla', all:'Todos los registros'}, c);
+  const box = document.getElementById('oldLoadBanner');
+  if(box) box.innerHTML = (c.old && poolMode() !== 'old' && poolMode() !== 'all') ? '<div class="staff-board" style="background:#F3F0FA; border-color:#B9A6E0;"><div class="sb-title" style="color:#5B3E9C;"><span>❔ ' + c.old + ' registro(s) no vienen en la última planilla cargada (de una carga anterior, cancelados o repetidos). No se cuentan como pasajeros.</span><button class="btn ghost small" onclick="document.getElementById(\'tipoFilter\').value=\'old\'; render();">Ver</button></div></div>' : '';
+}
 const VISA_F_LABELS = {'':'🛂 Estado visa: todos', ok:'✅ Visa OK (chequeada)', revisar:'⚠️ Visa: revisar', pend:'⏳ Visa: pendiente', photo:'📷 Visa recibida (con foto)', nophoto:'📵 Visa sin foto'};
 const DUP_TITLES = new Set(['mr','mrs','ms','miss','mstr','dr','sra','srta','prof']);
 function normBooking(b){
@@ -4213,7 +4231,7 @@ function renderContPanel(force){
     '<div><b>' + escapeHtml(it.label) + '</b> <span class="counter">· ' + it.n + ' pax · ' + (type === 'f' ? 'salida' : 'pick up') + ' original ' + (it.old ? escapeHtml(it.old) : '—') + '</span></div>' +
     '<input type="time" data-cont="' + type + '" data-k="' + escapeHtml(it.k) + '" data-label="' + escapeHtml(it.label) + '" value="' + escapeHtml(cur || '') + '"' + (ro ? ' disabled' : '') + '>';
   const fl = contDb.flights || {}, bu = contDb.buses || {};
-  const all = Object.keys(passengersDb).map(k => passengersDb[k]);
+  const all = poolKeys().map(k => passengersDb[k]);
   const aff = all.filter(p => paxContingency(p)), done = aff.filter(contNotified).length;
   let html = '';
   if(aff.length){
@@ -4274,7 +4292,7 @@ function hasApp(p){ return !!(p && p.appInstalled && p.appInstalled.done); }
 function renderAppPanel(){
   const box = document.getElementById('appPanelBody');
   if(!box) return;
-  const keys = Object.keys(passengersDb);
+  const keys = poolKeys();
   if(!keys.length){ box.innerHTML = '<div style="color:#8A97A0; font-size:12.5px;">Aún no hay pasajeros cargados.</div>'; return; }
   const total = keys.length;
   const withApp = keys.filter(k => hasApp(passengersDb[k]));
@@ -4307,12 +4325,11 @@ function renderAppPanel(){
 }
 function render(){
   try{ renderDupBanner(); }catch(e){}
-  try{ renderPassportBar(); }catch(e){}
   updateFilterCounts();
   renderAppPanel();
   renderContPanel();
   if(activeTab === 'mg') renderMg();
-  const allP = Object.keys(passengersDb).map(k=>passengersDb[k]);
+  const allP = poolKeys().map(k=>passengersDb[k]);
   document.getElementById('paxCount').textContent = '(' + allP.length + ')';
   const reqN = allP.filter(hasRequirement).length;
   const reqLbl = document.getElementById('onlyReqLbl');
@@ -4332,10 +4349,6 @@ function render(){
   const wowN = allP.filter(p => effFlags(p).wow).length, noteN = allP.filter(hasRedNote).length;
   setSelCounts('wowFilter', {'':'✨ WOW / 📌 comentario: todos', wow:'✨ Momento WOW', note:'📌 Con comentario'}, {'':allP.length, wow:wowN, note:noteN});
   const wowF = document.getElementById('wowFilter').value;
-  // v85: filtro pasaporte
-  const ppSi = allP.filter(hasPassport).length;
-  setSelCounts('ppFilter', {'':'🪪 Pasaporte: todos', si:'🪪 Con foto de pasaporte', no:'🪪 Sin foto de pasaporte'}, {'':allP.length, si:ppSi, no:allP.length - ppSi});
-  const ppF = document.getElementById('ppFilter').value;
   const search = normalize(document.getElementById('searchBox').value);
   const list = document.getElementById('paxList');
   const onlyChanges = document.getElementById('onlyChanges').checked;
@@ -4352,7 +4365,7 @@ function render(){
   const dayNum = dayVal === '' ? null : parseInt(dayVal,10);
   let dayOnlyCount = 0;
   renderHotelTabs();
-  const entries = Object.keys(passengersDb).map(k=>[k, passengersDb[k]]).filter(([key,p])=>{
+  const entries = poolKeys().map(k=>[k, passengersDb[k]]).filter(([key,p])=>{
     if(!passesHotelTab(p)) return false;
     if(dayNum !== null){
       const a = arrivalInfo(p, it);
@@ -4375,8 +4388,6 @@ function render(){
       if(visaF === 'photo' && !p.visa.hasPhoto) return false;
       if(visaF === 'nophoto' && p.visa.hasPhoto) return false;
     }
-    if(ppF === 'si' && !hasPassport(p)) return false;
-    if(ppF === 'no' && hasPassport(p)) return false;
     if(wowF === 'wow' && !effFlags(p).wow) return false;
     if(wowF === 'note' && !hasRedNote(p)) return false;
     if(claimF && !paxHasClaimType(p, claimF)) return false;
@@ -4401,7 +4412,7 @@ function render(){
   });
   lastRenderedCount = entries.length;
   (function(){
-    const base = Object.keys(passengersDb).map(k => passengersDb[k]).filter(p => dayNum === null || arrivalInfo(p, it).rel === dayNum);
+    const base = poolKeys().map(k => passengersDb[k]).filter(p => dayNum === null || arrivalInfo(p, it).rel === dayNum);
     const total = base.length, done = base.filter(p => p.delivery && p.delivery.delivered).length, left = total - done;
     const pct = total ? Math.round(done * 100 / total) : 0;
     const label = dayNum === null ? 'Todos los pasajeros' : 'Día ' + dayNum;
@@ -4434,6 +4445,7 @@ function render(){
     const delivered = p.delivery && p.delivery.delivered;
     let badge = '<span class="badge gray">Pendiente</span>';
     if(delivered) badge = '<span class="badge entregado">✅ ENTREGADO</span>';
+    if(isStaffPax(p)) badge = '<span class="badge gray" style="background:#E8EEF3; color:#34495E;">👔 ' + escapeHtml(String(p.tipo || 'STAFF').toUpperCase()) + '</span> ' + badge;
     if(claimsArr.length) badge += ' <span class="badge coral">' + (claimsArr.length - dupClaims.length) + ' reclamo(s)</span>';
     if(hist.length > 1){
       const prev = hist[hist.length-2];
@@ -4555,9 +4567,6 @@ function render(){
           ? '<button class="btn ghost small" onclick="toggleApp(\'' + key + '\', false)">↩ Desmarcar app</button>'
           : '<button class="btn small" style="background:#1E8449;" onclick="toggleApp(\'' + key + '\', true)">📲 Instaló la app</button>') +
         (flags.landCancelled ? '<button class="btn danger small" onclick="removePax(\'' + key + '\')">🗑 Eliminar (cancelado)</button>' : '') +
-        (hasPassport(p)
-          ? '<button class="btn small pp-ok" onclick="openPassport(\'' + key + '\')">🪪 Pasaporte ✅</button>'
-          : '<button class="btn small" style="background:#2E5E8C;" onclick="openPassport(\'' + key + '\')">🪪 Pasaporte</button>') +
         (visa
           ? '<button class="btn visa small" onclick="openVisaModal(\'' + key + '\')">🛂 Visa</button>'
           : '<button class="btn ghost small" onclick="markVisaRequired(\'' + key + '\')">＋ visa</button>') +
