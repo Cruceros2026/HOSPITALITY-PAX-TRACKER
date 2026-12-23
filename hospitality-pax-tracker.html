@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<!-- ============ VERSIÓN 87 — 21/12/2026 ============ -->
+<!-- ============ VERSIÓN 88 — 21/12/2026 ============ -->
+<!-- v88h: verdes más claros; panel "Más" transparente como la tarjeta; App: "Instaló" o "No la instala" con motivo (menor de edad / no quiere / tuvo problemas / otro) en passengers/<k>/appNo -->
+<!-- v88g: 🧳 Maletas en custodia (en "Más"): foto del ticket (luggagePhotos/<key>), N° ticket, cantidad, día que regresa, dónde se entrega (Aeropuerto / Mandarin Oriental / The Ritz-Carlton / Otro), comentarios y "entregada". Etiqueta en la tarjeta, filtro y columna en el exporte -->
+<!-- v88f: filtros en un desplegable ("🔎 Filtros ▾" con contador de filtros activos) -->
+<!-- v88e: filtro por vuelo; letra chica de la tarjeta unificada (12px, mismo color y grosor) -->
+<!-- v88d: dos pasajeros con el MISMO nombre en el mismo booking (padre e hijo) se cargan como 2 personas (clave __2); no se ofrecen como "repetidos" si ambos vienen en la última planilla; etiqueta 👥 Mismo nombre -->
+<!-- v88c: Guía: "Cómo instalar la app" con pasos Android / iPhone, sin el punto "Información del QR". Filtros ordenados por grupos + "Limpiar filtros". Eliminar pasajero a mano desde "Más" y eliminar de una vez los que no vienen en la última planilla -->
+<!-- v88b: nombres con la letra anterior; verde esmeralda y azul cobalto; 3VIP morado; botones afuera: Marcar entrega, Guía, QR, App, Visa, 👥 Acompañante; en "Más": reclamo, requerimientos, comentario, hotel. Al entregar se pregunta por la app (pasajero y acompañantes) y al marcar la app se pregunta por el acompañante -->
+<!-- v88: nuevo diseño de tarjeta (propuesta A): datos del viaje en una línea con íconos, etiquetas en una fila, 3VIP morado, botones diarios visibles y el resto en "Más ▾". Mismas funciones. -->
 <!-- v87: se quita la foto de pasaporte de la pantalla (no implementada aún). Columna "Tipo" (GUEST/STAFF/JM): contadores y lista muestran PASAJEROS por defecto; staff/JM aparte. Cada carga marca loadId: los registros que no vienen en la última planilla quedan aparte (no inflan los contadores) -->
 <!-- v86: hora de Pick Up: se convierte a HH:MM al cargar (Excel la guarda como fracción del día, ej. 0.2916 = 07:00) y se corrige al mostrar las ya cargadas -->
 <!-- v85: 🪪 foto de pasaporte para TODOS (aparte de visas): botón por pasajero que abre la cámara y guarda solo, vista de la foto, contador de cuántos faltan, filtro, descarga Word solo Booking + foto. Descarga de visas (Word) también queda solo Booking + foto. Fotos en passportPhotos/<key> (aparte, se bajan solo al abrir/descargar) -->
@@ -14,7 +22,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hospitality Pax Tracker v87</title>
+<title>Hospitality Pax Tracker v88</title>
 
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -116,12 +124,48 @@
     cursor:zoom-in; display:block;
   }
   .pax-card{
-    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    background:#FAFBFC; border:1px solid #DDE3E8; border-radius:10px;
     padding:12px 14px; margin-bottom:10px;
   }
   .pax-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;}
-  .pax-name{font-size:15px; font-weight:700;}
-  .pax-booking{font-family:var(--mono); font-size:12px; color:var(--muted);}
+  .pax-name{font-size:15.5px; font-weight:600; color:#0F2A43; letter-spacing:.1px; -webkit-text-stroke:0.3px #0F2A43;}
+  .pax-booking{font-family:var(--mono); font-size:12px; color:#3A5068; font-weight:600;}
+  /* v88 — tarjeta propuesta A */
+  .pax-travel{display:flex; flex-wrap:wrap; gap:3px 14px; margin-top:6px; font-size:12.5px; font-weight:600; color:#1C344D;}
+  .pax-travel span{white-space:nowrap;}
+  .pax-badges{display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; align-items:center;}
+  .pax-badges .badge{font-size:11.5px; padding:3px 10px;}
+  .filter-top{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;}
+  .filter-top #searchBox{flex:1; min-width:200px;}
+  .filter-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-bottom:10px;}
+  .fgroup{background:#F4F8FB; border:1px solid #DCE6EE; border-radius:10px; padding:7px 9px; display:flex; flex-direction:column; gap:5px;}
+  .fg-title{font-size:10.5px; font-weight:800; color:#5C7280; text-transform:uppercase; letter-spacing:.5px;}
+  .fgroup label{display:flex !important; align-items:center; gap:6px; font-size:12px !important; white-space:normal !important; margin:0 !important;}
+  .fgroup select, .filter-top select{padding:5px 8px; font-size:12px !important; font-weight:600 !important; color:#1C344D !important; font-family:inherit !important;}
+  .fgroup label, .fgroup label span, .fgroup label b{font-size:12px !important; font-weight:600 !important; color:#1C344D !important; font-family:inherit !important;}
+  /* v88e: toda la letra chica de la tarjeta igual: 12px, mismo color y grosor */
+  .pax-card .pax-booking, .pax-card .pax-travel, .pax-card .pax-meta, .pax-card .pax-meta strong, .pax-card .history-toggle,
+  .pax-card .cabin-label, .pax-card .small-link, .pax-card .red-note .rn-meta, .pax-card .delivery-info, .pax-card .counter{
+    font-family:inherit !important; font-size:12px !important; font-weight:600 !important; color:#3A5068 !important; letter-spacing:0 !important; text-transform:none !important;
+  }
+  .pax-card .history-toggle{text-decoration:underline;}
+  .badge.vip3{background:#7B2FBE; color:#fff;}
+  .badge.vip{background:#F1E6FB; color:#5E1E96;}
+  .badge.staff{background:#E8EEF3; color:#34495E;}
+  .pax-special{margin-top:6px; font-size:12.5px; font-weight:700; letter-spacing:.2px;}
+  .pax-meta{font-size:11.5px; color:#3A5068; margin-top:7px;}
+  .pax-meta .history-toggle{margin-top:0;}
+  .btn.deliver{background:#22B07F; font-size:13px; padding:7px 16px;}
+  .btn.deliver:hover{background:#1C9A6F;}
+  .btn.guide{background:#2563A8;} .btn.guide:hover{background:#1E528C;}
+  .btn.qr{background:#3B82C4;} .btn.qr:hover{background:#2F6FA8;}
+  .btn.appok{background:#3CC193;} .btn.appok:hover{background:#30AD82;}
+  .btn.comp{background:#fff; color:#2563A8; border:1px solid #9DBEE3;} .btn.comp:hover{background:#EEF5FC;}
+  .badge.entregado{background:#0B8F6A !important;}
+  .pax-card.flash{outline:3px solid #3B82C4; outline-offset:2px; transition:outline .3s;}
+  .btn.more{margin-left:auto;}
+  .more-panel{display:none; flex-wrap:wrap; gap:8px; margin-top:8px; padding:9px 10px; background:var(--bg); border:1px solid #DCE3E8; border-radius:10px;}
+  .more-panel.open{display:flex;}
   .cabin-now{
     font-family:var(--mono); font-size:18px; font-weight:800; color:var(--navy);
   }
@@ -132,7 +176,7 @@
   .history-list.open{display:block;}
   .history-item{padding:3px 0; border-bottom:1px dashed var(--line);}
   .history-item:last-child{border-bottom:none;}
-  .delivery-info{font-size:11px; color:var(--muted); margin-top:6px;}
+  .delivery-info{font-size:11.5px; color:#3A5068; margin-top:6px;}
   .claim-item{background:#FBF6EC; border-left:3px solid var(--amber); padding:6px 8px; margin-top:6px; font-size:11.5px; border-radius:4px;}
   .modal-bg{
     position:fixed; inset:0; background:rgba(15,42,67,.55); display:none;
@@ -315,7 +359,7 @@
     <img class="cover-logo" src="data:image/png;base64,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" alt="ILS Tours">
     <div class="cover-title-row">
       <h1>🚢 Hospitality Pax Tracker</h1>
-      <span class="cover-version-badge">v87</span>
+      <span class="cover-version-badge">v88</span>
     </div>
     <p class="lead">Esta planilla centraliza el trabajo de hospitalidad: la Planilla Master Completa, el Cabin Manifest, sus updates y las actualizaciones de la lista de Visa &amp; Documents Check — todo sincronizado en vivo con tu equipo.</p>
     <div class="login-info-box">Escribe tu nombre, tu rol y el Voyage Code, y presiona Continuar.</div>
@@ -399,7 +443,7 @@
 <div id="app">
 <header class="top">
   <div>
-    <h1 id="tripTitle" style="display:inline;">Hospitality Pax Tracker</h1> <span style="font-size:10px;color:#9FC1D6;font-weight:700;">v87</span>
+    <h1 id="tripTitle" style="display:inline;">Hospitality Pax Tracker</h1> <span style="font-size:10px;color:#9FC1D6;font-weight:700;">v88</span>
     <div class="sub" id="tripSub">Sin configurar aún</div>
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
@@ -565,8 +609,7 @@
   <div class="panel">
     <h2>Guía de bienvenida (textos para el staff)</h2>
     <div class="counter" style="margin-bottom:8px;">Estos textos aparecen en la pantalla "📋 Guía" de cada pasajero. Lo demás (horarios, bus, vuelo, tags, Cormorant) se toma de la planilla y de las notas de operación.</div>
-    <label>Cómo instalar el QR</label><textarea id="gdQrInstall" rows="2" placeholder="Ej. Abrir la cámara del celular, apuntar al QR y tocar el enlace..."></textarea>
-    <label style="margin-top:6px;">Qué información trae el QR</label><textarea id="gdQrInfo" rows="2" placeholder="Ej. Itinerario, contactos, horarios..."></textarea>
+    <label>Cómo instalar la app — nota extra (opcional; los pasos Android / iPhone ya vienen incluidos)</label><textarea id="gdQrInstall" rows="2" placeholder="Ej. Si no abre, probar con Chrome / Safari..."></textarea>
     <label style="margin-top:6px;">Día y hora del pull out</label><textarea id="gdPullOut" rows="2" placeholder="Ej. Maletas listas antes de la medianoche del 18-oct..."></textarea>
     <label style="margin-top:6px;">Lugar y hora del desayuno</label><textarea id="gdBreakfast" rows="2" placeholder="Ej. 05:30, Restaurante Estro"></textarea>
     <label style="margin-top:6px;">Información del Cormorant</label><textarea id="gdCormorant" rows="2" placeholder="Ej. Check-in al llegar a Puerto Williams, cena, desayuno..."></textarea>
@@ -626,30 +669,72 @@
       <span class="counter"><span class="sync-dot"></span>Sincronizado en vivo</span>
     </div>
     <div class="hotel-tabs" id="hotelTabs" style="display:none;"></div>
-    <div class="search-bar">
+    <div class="filter-top">
       <input type="text" id="searchBox" placeholder="Buscar por booking o apellido..." oninput="render()">
-      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="onlyChanges" onchange="render()"> 🔁 Solo cambios de cabina <b id="cntChanges"></b>
-      </label>
-      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="onlyVisa" onchange="render()"> 🛂 Solo visas <b id="cntVisa"></b>
-      </label>
-      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="onlyNoPhoto" onchange="render()"> 📷 Sin foto <b id="cntNoPhoto"></b>
-      </label>
-      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="onlySpecial" onchange="render()"> 🍽 Solo comida especial <b id="cntSpecial"></b>
-      </label>
-      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="onlyReq" onchange="render()"> <span id="onlyReqLbl">⭐ Con requerimientos (0)</span>
-      </label>
       <select id="tipoFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:700; display:none;">
         <option value="guest">👥 Pasajeros</option>
         <option value="staff">👔 Staff y JM</option>
         <option value="old">❔ No vienen en la última planilla</option>
         <option value="all">Todos los registros</option>
       </select>
-      <select id="visaFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
+      <button class="btn small" id="filtersBtn" style="background:#2563A8;" onclick="toggleFilters()">🔎 Filtros ▾</button>
+      <button class="btn ghost small" id="clearFiltersBtn" style="display:none;" onclick="clearPaxFilters()">🧹 Limpiar filtros</button>
+    </div>
+    <div class="filter-grid" id="filterGrid" style="display:none;">
+      <div class="fgroup"><div class="fg-title">Operación del día</div>
+      <select id="flightFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
+        <option value="">✈️ Vuelo: todos</option>
+      </select>
+      <select id="checkFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
+        <option value="">Chequeo: todos</option>
+        <option value="done">✅ Chequeados</option>
+        <option value="pending">⏳ Faltan por chequear</option>
+      </select>
+      <select id="dayFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px;">
+        <option value="">Llegada: todos los días</option>
+        <option value="-3">Día -3</option><option value="-2">Día -2</option><option value="-1">Día -1</option>
+        <option value="0">Día de embarque</option>
+      </select>
+      <select id="contFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
+        <option value="">⚠️ Contingencia: todos</option>
+        <option value="pending">⏰ Por avisar</option>
+        <option value="done">📣 Avisados</option>
+        <option value="any">⚠️ Todos los afectados</option>
+      </select>
+      <select id="appFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
+        <option value="">📲 App: todos</option>
+        <option value="yes">📲 Con app instalada</option>
+        <option value="no">📵 Sin app</option>
+        <option value="noinst">🚫 No la instala (con motivo)</option>
+      </select>
+      </div>
+      <div class="fgroup"><div class="fg-title">Pasajero</div>
+      <select id="vipFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
+        <option value="">👑 VIP: todos</option>
+        <option value="any">👑 Solo VIP (VIP y 3VIP)</option>
+        <option value="3VIP">👑 Solo 3VIP</option>
+        <option value="VIP">👑 Solo VIP (sin 3VIP)</option>
+      </select>
+      <select id="wowFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
+        <option value="">✨ WOW / 📌 comentario: todos</option>
+        <option value="wow">✨ Momento WOW</option>
+        <option value="note">📌 Con comentario</option>
+      </select>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
+        <input type="checkbox" id="onlyReq" onchange="render()"> <span id="onlyReqLbl">⭐ Con requerimientos (0)</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
+        <input type="checkbox" id="onlySpecial" onchange="render()"> 🍽 Solo comida especial <b id="cntSpecial"></b>
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
+        <input type="checkbox" id="onlyChanges" onchange="render()"> 🔁 Solo cambios de cabina <b id="cntChanges"></b>
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); margin:0; font-weight:600; cursor:pointer;">
+        <input type="checkbox" id="onlyLuggage" onchange="render()"> 🧳 Maletas en custodia <b id="cntLuggage"></b>
+      </label>
+      </div>
+      <div class="fgroup"><div class="fg-title">Visas</div>
+      <select id="visaFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
         <option value="">🛂 Estado visa: todos</option>
         <option value="ok">✅ Visa OK (chequeada)</option>
         <option value="photo">📷 Visa recibida (con foto)</option>
@@ -657,41 +742,18 @@
         <option value="pend">⏳ Visa: pendiente</option>
         <option value="nophoto">📵 Visa sin foto</option>
       </select>
-      <select id="vipFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
-        <option value="">👑 VIP: todos</option>
-        <option value="any">👑 Solo VIP (VIP y 3VIP)</option>
-        <option value="3VIP">👑 Solo 3VIP</option>
-        <option value="VIP">👑 Solo VIP (sin 3VIP)</option>
-      </select>
-      <select id="wowFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
-        <option value="">✨ WOW / 📌 comentario: todos</option>
-        <option value="wow">✨ Momento WOW</option>
-        <option value="note">📌 Con comentario</option>
-      </select>
-      <select id="claimFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
+        <input type="checkbox" id="onlyVisa" onchange="render()"> 🛂 Solo visas <b id="cntVisa"></b>
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); white-space:nowrap; margin:0; font-weight:600; cursor:pointer;">
+        <input type="checkbox" id="onlyNoPhoto" onchange="render()"> 📷 Sin foto <b id="cntNoPhoto"></b>
+      </label>
+      </div>
+      <div class="fgroup"><div class="fg-title">Reclamos y registros</div>
+      <select id="claimFilter" onchange="render()" style="width:100%; padding:5px 8px; font-size:12px; font-weight:600;">
         <option value="">Reclamos / registros: todos</option>
       </select>
-      <select id="contFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
-        <option value="">⚠️ Contingencia: todos</option>
-        <option value="pending">⏰ Por avisar</option>
-        <option value="done">📣 Avisados</option>
-        <option value="any">⚠️ Todos los afectados</option>
-      </select>
-      <select id="appFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
-        <option value="">📲 App: todos</option>
-        <option value="yes">📲 Con app instalada</option>
-        <option value="no">📵 Sin app</option>
-      </select>
-      <select id="checkFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px; font-weight:600;">
-        <option value="">Chequeo: todos</option>
-        <option value="done">✅ Chequeados</option>
-        <option value="pending">⏳ Faltan por chequear</option>
-      </select>
-      <select id="dayFilter" onchange="render()" style="width:auto; padding:5px 8px; font-size:12px;">
-        <option value="">Llegada: todos los días</option>
-        <option value="-3">Día -3</option><option value="-2">Día -2</option><option value="-1">Día -1</option>
-        <option value="0">Día de embarque</option>
-      </select>
+      </div>
     </div>
     <div id="checkCounter" style="margin:0 0 10px;"></div>
     <div class="day-info" id="dayFilterInfo"></div>
@@ -743,6 +805,60 @@
     <div class="modal-actions">
       <button class="btn ghost" onclick="closeModal('mgInfoModal')">Cancelar</button>
       <button class="btn" onclick="saveMgInfo()">Guardar aviso</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="appModal">
+  <div class="modal" style="max-width:440px;">
+    <h3>📲 App del pasajero</h3>
+    <div id="appPax" class="counter" style="margin-bottom:10px;"></div>
+    <button class="btn appok" style="width:100%; padding:11px; font-size:14px;" onclick="appChoose('yes')">✅ Instaló la app</button>
+    <div style="font-weight:700; font-size:13px; color:#0F2A43; margin:14px 0 6px;">🚫 No la instala porque…</div>
+    <input type="text" id="appNote" placeholder="Comentario opcional (escríbelo antes de elegir el motivo)" style="margin-bottom:6px;">
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn ghost small app-why" data-why="menor" onclick="appChoose('menor')">👶 Es menor de edad</button>
+      <button class="btn ghost small app-why" data-why="noquiere" onclick="appChoose('noquiere')">🙅 No quiere</button>
+      <button class="btn ghost small app-why" data-why="problemas" onclick="appChoose('problemas')">⚠️ Tuvo problemas</button>
+      <button class="btn ghost small app-why" data-why="otro" onclick="appChoose('otro')">Otro</button>
+    </div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn ghost small" id="appClearBtn" style="color:#B0281A;" onclick="appChoose('clear')">↩ Quitar registro</button>
+      <button class="btn ghost" onclick="closeModal('appModal')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="luggageModal">
+  <div class="modal" style="max-width:520px; max-height:92vh; overflow-y:auto;">
+    <h3>🧳 Maletas en custodia</h3>
+    <div id="lgPax" class="counter" style="margin-bottom:8px;"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:120px;"><label>N° de ticket</label><input type="text" id="lgTicket" placeholder="Ej. 0457"></div>
+      <div style="width:110px;"><label>Cantidad</label><input type="text" inputmode="numeric" id="lgBags" placeholder="Ej. 2"></div>
+    </div>
+    <label style="margin-top:8px;">Foto del ticket</label>
+    <div id="lgPhotoBox" style="min-height:60px; display:flex; align-items:center; justify-content:center; background:#F6F8FA; border-radius:10px; padding:8px;"></div>
+    <input type="file" id="lgFile" accept="image/*" capture="environment" style="display:none;" onchange="handleLuggagePhoto(event)">
+    <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
+      <button class="btn small" id="lgTakeBtn" style="background:#2563A8;" onclick="document.getElementById('lgFile').click()">📷 Sacar foto al ticket</button>
+      <button class="btn ghost small" id="lgDelPhotoBtn" onclick="lgClearPhoto()">Quitar foto</button>
+    </div>
+    <label style="margin-top:10px;">Día que regresa</label><input type="date" id="lgReturn">
+    <label style="margin-top:8px;">Dónde recoge su maleta</label>
+    <select id="lgDest" onchange="document.getElementById('lgDestOtherBox').style.display = this.value === 'otro' ? '' : 'none';">
+      <option value="">— Elegir —</option>
+      <option value="aeropuerto">✈️ Aeropuerto</option>
+      <option value="mandarin">🏨 Mandarin Oriental</option>
+      <option value="ritz">🏨 The Ritz-Carlton</option>
+      <option value="otro">📍 Otro</option>
+    </select>
+    <div id="lgDestOtherBox" style="display:none; margin-top:6px;"><input type="text" id="lgDestOther" placeholder="¿Dónde? (hotel, dirección…)"></div>
+    <label style="margin-top:8px;">Comentarios</label><textarea id="lgNotes" rows="3" placeholder="Ej. 2 maletas grandes + 1 bolso, entregar en recepción a las 10:00…"></textarea>
+    <label class="req-chk" style="margin-top:10px;"><input type="checkbox" id="lgDone"> ✅ Maleta ya entregada</label>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn ghost small" id="lgRemoveBtn" style="color:#B0281A;" onclick="removeLuggage()">🗑 Borrar registro</button>
+      <span style="display:flex; gap:8px;"><button class="btn ghost" onclick="closeModal('luggageModal')">Cancelar</button><button class="btn" id="lgSaveBtn" onclick="saveLuggage()">Guardar</button></span>
     </div>
   </div>
 </div>
@@ -1456,7 +1572,7 @@ function describeReqUpdates(updates){
   }).join(' · ');
 }
 /* ----- Guía de bienvenida por pasajero ----- */
-const GUIDE_FIELDS = [['qrInstall','gdQrInstall'],['qrInfo','gdQrInfo'],['pullOut','gdPullOut'],['breakfast','gdBreakfast'],['cormorant','gdCormorant']];
+const GUIDE_FIELDS = [['qrInstall','gdQrInstall'],['pullOut','gdPullOut'],['breakfast','gdBreakfast'],['cormorant','gdCormorant']];
 function fillGuideInputs(){
   const g = tripConfig.guide || {};
   GUIDE_FIELDS.forEach(f => { const el = document.getElementById(f[1]); if(el && document.activeElement !== el) el.value = g[f[0]] || ''; });
@@ -1522,6 +1638,16 @@ function bulHtml(arr){
   if(!arr.length) arr = ['<span style="color:var(--muted); font-style:italic;">Sin información cargada (complétala en Info del viaje → Guía de bienvenida).</span>'];
   return '<ul style="margin:0; padding-left:18px;">' + arr.map(x => '<li style="margin-bottom:2px;">' + x + '</li>').join('') + '</ul>';
 }
+// v88c: pasos de instalación de la app (Silversea), Android y iPhone / iPad
+const APP_STEPS = {
+  android: ['Open your phone’s camera app and scan the QR code', 'Tap the menu (three dots, top right)', 'Tap “Install and Create Shortcut”', 'Tap “Install”', 'Enter name and booking number, then tap “Save”', 'Tap “Enable notifications”'],
+  ios: ['Open your phone’s camera app and scan the QR code', 'Tap the three dots, bottom right', 'Tap “Share” (the square with an arrow)', 'Scroll down and tap “Add to Home Screen”', 'Tap “Add”', 'Enter name and booking number, then tap “Save”', 'Tap “Enable notifications”']
+};
+function appInstallStepsHtml(){
+  const col = (title, arr) => '<div style="flex:1; min-width:210px;"><div style="font-weight:800; font-size:12.5px; color:#2563A8; margin-bottom:4px;">' + title + '</div>' +
+    arr.map((t,i) => '<div style="display:flex; gap:7px; align-items:flex-start; font-size:12px; margin-bottom:3px;"><span style="flex:0 0 18px; height:18px; border-radius:50%; background:#2D4B86; color:#fff; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center;">' + (i+1) + '</span><span>' + escapeHtml(t) + '</span></div>').join('') + '</div>';
+  return '<div style="display:flex; gap:14px; flex-wrap:wrap;">' + col('🤖 Android', APP_STEPS.android) + col('🍎 iPhone / iPad', APP_STEPS.ios) + '</div>';
+}
 function openGuide(key){
   const p = passengersDb[key]; if(!p) return;
   const g = tripConfig.guide || {}, today = guideTodayTok();
@@ -1551,12 +1677,12 @@ function openGuide(key){
     '<b>BOOKING CODE:</b> ' + escapeHtml(p.booking || '—') + ' · <b>PAX:</b> ' + (paxNo || '—') + (mates.length > 1 ? ' de ' + mates.length : '')
   ]);
   html += sec(2, 'Horarios Hospitality', hosp);
-  html += sec(3, 'Cómo instalar el QR', guideBul(g.qrInstall, /$^/));
-  html += sec(4, 'Información del QR', guideBul(g.qrInfo, /$^/));
-  html += sec(5, 'Pull out (día y hora)', guideBul(g.pullOut, /pull|luggage truck|luggage at/i, today, 2));
-  html += sec(6, 'Desayuno (lugar y hora)', guideBul(g.breakfast, /breakfast|desayuno/i, today, 1));
-  html += sec(7, 'Bus, vuelo y tags', bus);
-  html += sec(8, 'The Cormorant', cor);
+  html += '<div style="border:1px solid var(--line); border-radius:8px; padding:8px 11px; margin-bottom:7px;"><div style="font-weight:800; color:#0F2A43; margin-bottom:5px; font-size:13px;">3. Cómo instalar la app</div>' + appInstallStepsHtml() +
+    (g.qrInstall ? '<div style="font-size:12px; margin-top:6px;">' + bulHtml(guideBul(g.qrInstall, /$^/)) + '</div>' : '') + '</div>';
+  html += sec(4, 'Pull out (día y hora)', guideBul(g.pullOut, /pull|luggage truck|luggage at/i, today, 2));
+  html += sec(5, 'Desayuno (lugar y hora)', guideBul(g.breakfast, /breakfast|desayuno/i, today, 1));
+  html += sec(6, 'Bus, vuelo y tags', bus);
+  html += sec(7, 'The Cormorant', cor);
   html += '<div style="text-align:center; margin-top:4px;"><button class="btn small" style="background:#0E6B62;" onclick="openQr(\'' + key + '\', true)">📱 Ver códigos QR</button></div>';
   document.getElementById('guideBody').innerHTML = html;
   openModal('guideModal');
@@ -1694,7 +1820,7 @@ function renderMg(){
   const pct = total ? Math.round(done * 100 / total) : 0;
   document.getElementById('mgCounter').innerHTML = total
     ? '<div style="background:' + (left === 0 ? '#E3F5EA' : '#F1F6FA') + '; border:1px solid #D6E2EC; border-radius:10px; padding:9px 12px;">' +
-        '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:800; color:#0F2A43;">' +
+        '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:600; color:#0F2A43;">' +
           '<span style="color:#1E8449;">✅ ' + done + ' atendidos</span><span style="color:' + (left ? '#B35400' : '#1E8449') + ';">⏳ ' + left + ' sin atender</span>' +
           '<span style="font-weight:600; color:var(--muted);">de ' + total + '</span></div>' +
         '<div style="height:7px; background:#D6E2EC; border-radius:4px; margin-top:6px; overflow:hidden;"><div style="height:100%; width:' + pct + '%; background:#1E8449;"></div></div></div>'
@@ -1736,9 +1862,19 @@ async function toggleApp(key, on){
   if(!staffName){ alert('Primero ingresa tu nombre.'); return; }
   const p = passengersDb[key]; if(!p) return;
   if(!on && !confirm('¿Desmarcar que ' + displayName(p) + ' instaló la app?')) return;
+  const ts = nowStr();
+  const up = {['passengers/'+key+'/appInstalled']: on ? {done:true, staff:staffName, ts} : null};
+  if(on) up['passengers/'+key+'/appNo'] = null;
+  const extra = [];
+  if(on){
+    // v88b: ¿el acompañante (mismo booking) también tiene la app?
+    Object.keys(passengersDb).filter(k => k !== key && passengersDb[k] && String(passengersDb[k].booking||'').trim() && String(passengersDb[k].booking||'').trim() === String(p.booking||'').trim() && !hasApp(passengersDb[k]))
+      .forEach(k => { if(confirm('📲 ¿' + displayName(passengersDb[k]) + ' (acompañante) también tiene la app instalada?' + (appNoOf(passengersDb[k]) ? '\n(estaba registrado: no la instala — ' + (APP_NO[passengersDb[k].appNo.reason]||'').replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/, '') + ')' : ''))){ up['passengers/'+k+'/appInstalled'] = {done:true, staff:staffName, ts}; up['passengers/'+k+'/appNo'] = null; extra.push(k); } });
+  }
   try{
-    await commitUpdates({['passengers/'+key+'/appInstalled']: on ? {done:true, staff:staffName, ts:nowStr()} : null});
+    await commitUpdates(up);
     logActivity(on ? 'App instalada' : 'App desmarcada', '', displayName(p));
+    extra.forEach(k => logActivity('App instalada', 'acompañante', displayName(passengersDb[k])));
   }catch(e){ alert('No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); }
 }
 async function toggleGreet(key, on){
@@ -1816,6 +1952,29 @@ async function ackMgInfo(key){
     logActivity('Aviso del Meet & Greet: enterado', '', displayName(passengersDb[key]));
   }catch(e){ alert('No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); }
 }
+/* v88c — eliminar de una vez los registros que no vienen en la última planilla (se pueden restaurar) */
+async function removeOldLoad(){
+  if(isReadOnly()){ alert('Tu rol es de solo lectura.'); return; }
+  if(!staffName){ alert('Primero ingresa tu nombre.'); return; }
+  const latest = latestLoadId();
+  const keys = Object.keys(passengersDb).filter(k => notInLastLoad(passengersDb[k], latest));
+  if(!keys.length) return;
+  const withData = keys.filter(k => { const p = passengersDb[k]; return (p.delivery && p.delivery.delivered) || (p.visa && p.visa.hasPhoto) || getClaimsArray(p).length; });
+  if(!confirm('¿Eliminar ' + keys.length + ' registro(s) que no vienen en la última planilla?' +
+    (withData.length ? '\n\n⚠️ ' + withData.length + ' de ellos tienen entrega, reclamos o foto de visa. Si son repetidos, mejor únelos primero con "🔗 Revisar y unir".' : '') +
+    '\n\nPodrás restaurarlos desde Info del viaje → Pasajeros eliminados (las fotos de visa no se restauran).')) return;
+  const up = {}, ts = nowStr();
+  keys.forEach(k => {
+    const p = passengersDb[k];
+    up['removed/'+k] = {data: JSON.parse(JSON.stringify(p)), name: displayName(p), booking: p.booking||'', ts, staff: staffName};
+    up['passengers/'+k] = null; up['visaPhotos/'+k] = null; up['luggagePhotos/'+k] = null;
+  });
+  try{
+    await commitUpdates(up);
+    logActivity('Registros eliminados', keys.length + ' que no venían en la última planilla', '');
+    document.getElementById('tipoFilter').value = 'guest'; render();
+  }catch(e){ alert('No se pudo eliminar. Revisa tu conexión e intenta de nuevo.'); }
+}
 /* ----- Eliminar / restaurar pasajeros cancelados ----- */
 async function removePax(key){
   if(isReadOnly()){ alert('Tu rol (Journey Manager) es de solo lectura.'); return; }
@@ -1829,7 +1988,8 @@ async function removePax(key){
       ['removed/'+key]: {data: snap, name: displayName(p), booking: p.booking||'', ts: nowStr(), staff: staffName},
       ['passengers/'+key]: null,
       ['visaPhotos/'+key]: null,
-      ['passportPhotos/'+key]: null
+      ['passportPhotos/'+key]: null,
+      ['luggagePhotos/'+key]: null
     });
     logActivity('Pasajero eliminado de la planilla', 'Booking ' + (p.booking||'') + ' — cancelado', displayName(p));
     closeModal('reqModal');
@@ -2143,10 +2303,10 @@ function paxExportRows(entries){
     const hkx = paxHotelKey(p);
     return [displayName(p), p.booking||'', hkx ? hotelLabelKey(hkx, hotelNameOf(p)) : '', current, travelCell, contCell, del, visaCell, appCell, nClaims ? ('Sí — ' + nClaims) : 'No',
             (typeof p.mealsManual === 'string' ? (paxTags(p).meals.join(', ') || 'No') : (p.specialRequest || 'No')), f.earlyCI ? 'Sí' : 'No', f.preLand ? 'Sí' : 'No', f.postLand ? 'Sí' : 'No',
-            p.roomConfig || '—', otherReqText(p) || '—', hasRedNote(p) ? String(p.redNote.text).trim() : '—'];
+            p.roomConfig || '—', otherReqText(p) || '—', hasRedNote(p) ? String(p.redNote.text).trim() : '—', hasLuggage(p) ? ((p.luggageStore.done ? 'ENTREGADA · ' : '') + lgSummary(p.luggageStore, true) + (p.luggageStore.notes ? ' · ' + p.luggageStore.notes : '')) : '—'];
   });
 }
-const PAX_EXPORT_HEAD = ['Pasajero','Booking','Hotel','Cabina actual','Vuelo / Bus','Contingencia','Entrega','Visa','App instalada','Reclamos','Special Request','Early check-in','Pre land','Post land','Habitación','Otros requerimientos','Comentario'];
+const PAX_EXPORT_HEAD = ['Pasajero','Booking','Hotel','Cabina actual','Vuelo / Bus','Contingencia','Entrega','Visa','App instalada','Reclamos','Special Request','Early check-in','Pre land','Post land','Habitación','Otros requerimientos','Comentario','Maletas en custodia'];
 function exportPaxExcel(){
   const entries = Object.values(passengersDb);
   if(!entries.length){ alert('No hay datos para exportar.'); return; }
@@ -2986,18 +3146,26 @@ async function loadPassengerRows(rows, bookingKey, nombreKey, apellidoKey, cabin
   let orderIdx = 0, fuzzyMatched = 0;
   const LOAD_ID = Date.now();   // v87: marca qué pasajeros vienen en esta planilla
   const exactKeys = new Set(), usedKeys = new Set();
+  // v88d: si en la planilla hay 2 personas con el mismo nombre en el mismo booking (padre e hijo),
+  // la 2ª queda con clave "__2", la 3ª "__3"… (mismo orden en cada carga → siempre la misma persona)
+  const occ0 = {};
   rows.forEach(r=>{
     const b = String(r[bookingKey] === undefined ? '' : r[bookingKey]).trim(); if(!b) return;
-    exactKeys.add(paxKey(b, String(r[apellidoKey] === undefined ? '' : r[apellidoKey]).trim(), String(r[nombreKey] === undefined ? '' : r[nombreKey]).trim()));
+    const bk = paxKey(b, String(r[apellidoKey] === undefined ? '' : r[apellidoKey]).trim(), String(r[nombreKey] === undefined ? '' : r[nombreKey]).trim());
+    const n = (occ0[bk] = (occ0[bk] || 0) + 1);
+    exactKeys.add(n === 1 ? bk : bk + '__' + n);
   });
+  const occ = {};
   rows.forEach(r=>{
     const booking = String(r[bookingKey] === undefined ? '' : r[bookingKey]).trim();
     if(!booking) return;
     const nombre = String(r[nombreKey] === undefined ? '' : r[nombreKey]).trim();
     const apellido = String(r[apellidoKey] === undefined ? '' : r[apellidoKey]).trim();
-    let k = paxKey(booking, apellido, nombre);
+    const baseK = paxKey(booking, apellido, nombre);
+    const occN = (occ[baseK] = (occ[baseK] || 0) + 1);
+    let k = occN === 1 ? baseK : baseK + '__' + occN;
     if(removedKeys[k]){ skippedRemoved++; return; }
-    if(!passengersDb[k] || usedKeys.has(k)){
+    if(occN === 1 && !passengersDb[k]){
       const fk = fuzzyExistingKey(booking, apellido, nombre, exactKeys, usedKeys);
       if(fk){ k = fk; fuzzyMatched++; }
     }
@@ -3894,13 +4062,14 @@ function updateFilterCounts(){
   setCnt('cntVisa', all.filter(p => p.visa && p.visa.required).length);
   setCnt('cntNoPhoto', all.filter(p => p.visa && p.visa.required && !p.visa.hasPhoto).length);
   setCnt('cntSpecial', all.filter(p => paxTags(p).meals.length).length);
+  setCnt('cntLuggage', all.filter(hasLuggage).length);
   const done = all.filter(p => p.delivery && p.delivery.delivered).length;
   setSelCounts('checkFilter', {'':'Chequeo: todos', done:'✅ Chequeados', pending:'⏳ Faltan por chequear'}, {'':all.length, done:done, pending:all.length - done});
   setSelCounts('dayFilter', DAY_LABELS, dayCounts(all, it));
   const contAff = all.filter(p => paxContingency(p)), contDone = contAff.filter(p => contNotified(p)).length;
   setSelCounts('contFilter', {'':'⚠️ Contingencia: todos', pending:'⏰ Por avisar', done:'📣 Avisados', any:'⚠️ Todos los afectados'}, {'':all.length, pending:contAff.length - contDone, done:contDone, any:contAff.length});
   const appN = all.filter(hasApp).length;
-  setSelCounts('appFilter', {'':'📲 App: todos', yes:'📲 Con app instalada', no:'📵 Sin app'}, {'':all.length, yes:appN, no:all.length - appN});
+  setSelCounts('appFilter', {'':'📲 App: todos', yes:'📲 Con app instalada', no:'📵 Sin app', noinst:'🚫 No la instala (con motivo)'}, {'':all.length, yes:appN, no:all.length - appN, noinst:all.filter(appNoOf).length});
 }
 /* ============================================================
    v75 — CONTINGENCIA: nuevas horas de salida de vuelo y pick up
@@ -3997,6 +4166,10 @@ function updateTipoFilter(){
   sel.style.display = (c.staff || c.old) ? '' : 'none';
   setSelCounts('tipoFilter', {guest:'👥 Pasajeros', staff:'👔 Staff y JM', old:'❔ No vienen en la última planilla', all:'Todos los registros'}, c);
   const box = document.getElementById('oldLoadBanner');
+  if(box && c.old && poolMode() === 'old' && !isReadOnly()){
+    box.innerHTML = '<div class="staff-board" style="background:#F3F0FA; border-color:#B9A6E0;"><div class="sb-title" style="color:#5B3E9C;"><span>❔ Estás viendo los ' + c.old + ' registro(s) que no vienen en la última planilla. Revísalos y elimina los que sobran (uno a uno desde "Más", o todos juntos).</span><span style="display:flex; gap:6px;"><button class="btn small" style="background:#B0281A;" onclick="removeOldLoad()">🗑 Eliminar los ' + c.old + '</button><button class="btn ghost small" onclick="document.getElementById(\'tipoFilter\').value=\'guest\'; render();">Volver</button></span></div></div>';
+    return;
+  }
   if(box) box.innerHTML = (c.old && poolMode() !== 'old' && poolMode() !== 'all') ? '<div class="staff-board" style="background:#F3F0FA; border-color:#B9A6E0;"><div class="sb-title" style="color:#5B3E9C;"><span>❔ ' + c.old + ' registro(s) no vienen en la última planilla cargada (de una carga anterior, cancelados o repetidos). No se cuentan como pasajeros.</span><button class="btn ghost small" onclick="document.getElementById(\'tipoFilter\').value=\'old\'; render();">Ver</button></div></div>' : '';
 }
 const VISA_F_LABELS = {'':'🛂 Estado visa: todos', ok:'✅ Visa OK (chequeada)', revisar:'⚠️ Visa: revisar', pend:'⏳ Visa: pendiente', photo:'📷 Visa recibida (con foto)', nophoto:'📵 Visa sin foto'};
@@ -4033,7 +4206,19 @@ function paxActivity(p){
   if(v.notas) n += 5;
   if(p.delivery && p.delivery.delivered) n += 20;
   n += getClaimsArray(p).length * 5;
-  ['redNote','mgInfo','appInstalled','flagsManual','contNotice','mgGreet','hotelManual','mealsManual','mealsNote'].forEach(f => { if(p[f]) n += 2; });
+  ['luggageStore','redNote','mgInfo','appInstalled','flagsManual','contNotice','mgGreet','hotelManual','mealsManual','mealsNote'].forEach(f => { if(p[f]) n += 2; });
+  return n;
+}
+// v88d: si los dos vienen en la última planilla, son 2 personas reales (ej. padre e hijo con el mismo nombre)
+function bothInLastLoad(a, b){
+  const L = latestLoadId(); if(!L) return false;
+  const pa = passengersDb[a], pb = passengersDb[b];
+  return !!(pa && pb && pa.loadId === L && pb.loadId === L);
+}
+function sameNameCount(p){
+  const nb = String(p.booking||'').trim(), nm = normalize((p.apellido||'') + ' ' + (p.nombre||''));
+  if(!nb) return 1;
+  let n = 0; for(const k in passengersDb){ const q = passengersDb[k]; if(q && String(q.booking||'').trim() === nb && normalize((q.apellido||'') + ' ' + (q.nombre||'')) === nm) n++; }
   return n;
 }
 function findDupGroups(){
@@ -4050,7 +4235,7 @@ function findDupGroups(){
     const parent = {}; ks.forEach(k => parent[k] = k);
     const find = x => parent[x] === x ? x : (parent[x] = find(parent[x]));
     for(let i=0;i<ks.length;i++) for(let j=i+1;j<ks.length;j++)
-      if(namesCompatible(tok[ks[i]], tok[ks[j]])) parent[find(ks[i])] = find(ks[j]);
+      if(namesCompatible(tok[ks[i]], tok[ks[j]]) && !bothInLastLoad(ks[i], ks[j])) parent[find(ks[i])] = find(ks[j]);
     const cl = {}; ks.forEach(k => (cl[find(k)] = cl[find(k)] || []).push(k));
     Object.values(cl).forEach(members => {
       if(members.length < 2) return;
@@ -4133,14 +4318,18 @@ async function mergeSelectedDups(){
       const sHasPP = passengersDb[g.survivor] && passengersDb[g.survivor].passport && passengersDb[g.survivor].passport.hasPhoto;
       if(L.passport && L.passport.hasPhoto && !sHasPP && !ppMoves.some(m => m.to === g.survivor)) ppMoves.push({from:lk, to:g.survivor});
       else updates['passportPhotos/'+lk] = null;
+      const sHasLG = passengersDb[g.survivor] && passengersDb[g.survivor].luggageStore && passengersDb[g.survivor].luggageStore.hasPhoto;
+      if(L.luggageStore && L.luggageStore.hasPhoto && !sHasLG && !ppMoves.some(m => m.to === g.survivor && m.branch === 'luggagePhotos')) ppMoves.push({from:lk, to:g.survivor, branch:'luggagePhotos'});
+      else updates['luggagePhotos/'+lk] = null;
     });
     Object.keys(changed).forEach(f => updates['passengers/'+g.survivor+'/'+f] = S[f]);
   });
   const btn = document.getElementById('dupGoBtn'); btn.disabled = true; btn.textContent = 'Uniendo…';
   try{
     for(const m of ppMoves){
-      const snap = await opRef(currentVoyage, 'passportPhotos/'+m.from).once('value');
-      if(snap.val()){ updates['passportPhotos/'+m.to] = snap.val(); updates['passportPhotos/'+m.from] = null; }
+      const br = m.branch || 'passportPhotos';
+      const snap = await opRef(currentVoyage, br+'/'+m.from).once('value');
+      if(snap.val()){ updates[br+'/'+m.to] = snap.val(); updates[br+'/'+m.from] = null; }
     }
     await commitUpdates(updates);
     logActivity('Pasajeros repetidos unidos', nL + ' registro(s) unidos a su original', '');
@@ -4237,7 +4426,7 @@ function renderContPanel(force){
   if(aff.length){
     const pct = Math.round(done * 100 / aff.length);
     html += '<div style="background:' + (done === aff.length ? '#E3F5EA' : '#FDECEA') + '; border:1px solid ' + (done === aff.length ? '#9AD5AE' : '#E2735F') + '; border-radius:10px; padding:9px 12px; margin-bottom:10px;">' +
-      '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:800; color:#0F2A43;">' +
+      '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:600; color:#0F2A43;">' +
         '<span style="color:#1E8449; cursor:pointer;" onclick="setContFilter(\'done\')">📣 ' + done + ' avisados</span>' +
         '<span style="color:' + (aff.length - done ? '#B0281A' : '#1E8449') + '; cursor:pointer;" onclick="setContFilter(\'pending\')">⏰ ' + (aff.length - done) + ' por avisar</span>' +
         '<span style="font-weight:600; color:var(--muted);">de ' + aff.length + ' pasajeros afectados</span></div>' +
@@ -4289,6 +4478,38 @@ async function clearContingency(){
 
 // App de Silversea instalada en el teléfono del pasajero (marcada por el staff)
 function hasApp(p){ return !!(p && p.appInstalled && p.appInstalled.done); }
+// v88h: no instala la app (con motivo)
+const APP_NO = {menor:'👶 Menor de edad', noquiere:'🙅 No quiere', problemas:'⚠️ Tuvo problemas', otro:'Otro motivo'};
+function appNoOf(p){ return (p && !hasApp(p) && p.appNo && p.appNo.reason) ? p.appNo : null; }
+let appKey = null;
+function openAppModal(key){
+  if(isReadOnly()){ alert('Tu rol es de solo lectura.'); return; }
+  if(!staffName){ alert('Primero ingresa tu nombre.'); return; }
+  const p = passengersDb[key]; if(!p) return;
+  appKey = key;
+  const a = appNoOf(p);
+  document.getElementById('appPax').innerHTML = '<strong>' + escapeHtml(displayName(p)) + '</strong> — Booking ' + escapeHtml(p.booking||'') +
+    (a ? '<br>Registrado: ' + escapeHtml(APP_NO[a.reason] || a.reason) + ' — ' + escapeHtml(a.staff||'') + ', ' + escapeHtml(a.ts||'') : '');
+  document.getElementById('appNote').value = a && a.note || '';
+  document.querySelectorAll('#appModal .app-why').forEach(b => b.style.outline = (a && b.dataset.why === a.reason) ? '2px solid #2563A8' : '');
+  document.getElementById('appClearBtn').style.display = (a || hasApp(p)) ? '' : 'none';
+  openModal('appModal');
+}
+async function appChoose(what){
+  const key = appKey; const p = passengersDb[key]; if(!p) return;
+  if(what === 'yes'){ closeModal('appModal'); await commitUpdates({['passengers/'+key+'/appNo']: null}).catch(()=>{}); return toggleApp(key, true); }
+  if(what === 'clear'){
+    try{ await commitUpdates({['passengers/'+key+'/appNo']: null, ['passengers/'+key+'/appInstalled']: null}); logActivity('App: registro quitado', '', displayName(p)); }
+    catch(e){ alert('No se pudo guardar. Revisa tu conexión.'); return; }
+    closeModal('appModal'); return;
+  }
+  const note = document.getElementById('appNote').value.trim();
+  try{
+    await commitUpdates({['passengers/'+key+'/appNo']: {reason: what, note, staff: staffName, ts: nowStr()}, ['passengers/'+key+'/appInstalled']: null});
+    logActivity('No instala la app', (APP_NO[what] || what) + (note ? ' — ' + note : ''), displayName(p));
+  }catch(e){ alert('No se pudo guardar. Revisa tu conexión.'); return; }
+  closeModal('appModal');
+}
 function renderAppPanel(){
   const box = document.getElementById('appPanelBody');
   if(!box) return;
@@ -4306,7 +4527,7 @@ function renderAppPanel(){
   const cabinOf = p => { const h = getHistArray(p); return h.length ? h[h.length-1].cabin : '—'; };
   box.innerHTML =
     '<div style="background:' + (left === 0 ? '#E3F5EA' : '#F1F6FA') + '; border:1px solid ' + (left === 0 ? '#9AD5AE' : '#D6E2EC') + '; border-radius:10px; padding:9px 12px;">' +
-      '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:800; color:#0F2A43;">' +
+      '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:600; color:#0F2A43;">' +
         '<span style="color:#1E8449;">📲 ' + done + ' con app</span>' +
         '<span style="color:' + (left ? '#B35400' : '#1E8449') + ';">📵 ' + left + ' sin app</span>' +
         '<span style="font-weight:600; color:var(--muted);">de ' + total + ' pasajeros · ' + pct + '%</span></div>' +
@@ -4317,14 +4538,15 @@ function renderAppPanel(){
           '<div class="history-list">' + without.map(k => {
             const p = passengersDb[k];
             return '<div class="history-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-              '<span><strong>' + escapeHtml(displayName(p)) + '</strong> — ' + escapeHtml(p.booking||'') + ' — Cabina ' + escapeHtml(cabinOf(p)) + '</span>' +
-              (ro ? '' : '<button class="btn small" style="background:#1E8449; padding:3px 8px; font-size:11px;" onclick="toggleApp(\'' + k + '\', true)">📲 Instaló</button>') +
+              '<span><strong>' + escapeHtml(displayName(p)) + '</strong> — ' + escapeHtml(p.booking||'') + ' — Cabina ' + escapeHtml(cabinOf(p)) + (appNoOf(p) ? ' — <span style="color:#8A4B12;">🚫 ' + escapeHtml((APP_NO[p.appNo.reason]||p.appNo.reason).replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/, '')) + '</span>' : '') + '</span>' +
+              (ro ? '' : '<button class="btn small appok" style="padding:3px 8px; font-size:11px;" onclick="openAppModal(\'' + k + '\')">📲 App</button>') +
             '</div>';
           }).join('') + '</div></div>'
       : '<div class="counter" style="margin-top:8px; color:#1E8449; font-weight:700;">✅ Todos los pasajeros tienen la app instalada.</div>');
 }
 function render(){
   try{ renderDupBanner(); }catch(e){}
+  try{ updateFiltersBtn(); }catch(e){}
   updateFilterCounts();
   renderAppPanel();
   renderContPanel();
@@ -4359,6 +4581,8 @@ function render(){
   const checkF = document.getElementById('checkFilter').value;
   const claimF = document.getElementById('claimFilter').value;
   const appF = document.getElementById('appFilter').value;
+  // v88e: filtro por vuelo (opciones según los vuelos cargados)
+  const flightF = updateFlightFilter(allP);
   const contF = document.getElementById('contFilter').value;
   const it = getItinerary();
   const dayVal = dayFilterValue();
@@ -4397,8 +4621,11 @@ function render(){
       if(contF === 'pending' && contNotified(p)) return false;
       if(contF === 'done' && !contNotified(p)) return false;
     }
+    if(document.getElementById('onlyLuggage').checked && !hasLuggage(p)) return false;
+    if(flightF && (flightF === '__none' ? !!normFlight(p.flight) : normFlight(p.flight) !== flightF)) return false;
     if(appF === 'yes' && !hasApp(p)) return false;
     if(appF === 'no' && hasApp(p)) return false;
+    if(appF === 'noinst' && !appNoOf(p)) return false;
     const isDone = !!(p.delivery && p.delivery.delivered);
     if(checkF === 'pending' && isDone) return false;
     if(checkF === 'done' && !isDone) return false;
@@ -4420,7 +4647,7 @@ function render(){
     if(!box) return;
     box.innerHTML = total
       ? '<div style="background:' + (left === 0 ? '#E3F5EA' : '#F1F6FA') + '; border:1px solid ' + (left === 0 ? '#9AD5AE' : '#D6E2EC') + '; border-radius:10px; padding:9px 12px;">' +
-          '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:800; color:#0F2A43;">' +
+          '<div style="display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; font-weight:600; color:#0F2A43;">' +
             '<span style="color:#1E8449; cursor:pointer;" onclick="setCheckFilter(\'done\')" title="Ver solo los chequeados">✅ ' + done + ' chequeados</span><span style="color:' + (left ? '#B35400' : '#1E8449') + '; cursor:pointer;" onclick="setCheckFilter(\'pending\')" title="Ver solo los que faltan">⏳ ' + left + ' faltan por chequear</span>' +
             '<span style="font-weight:600; color:var(--muted);">de ' + total + ' · ' + escapeHtml(label) + '</span></div>' +
           '<div style="height:7px; background:#D6E2EC; border-radius:4px; margin-top:6px; overflow:hidden;"><div style="height:100%; width:' + pct + '%; background:#1E8449;"></div></div>' +
@@ -4443,9 +4670,10 @@ function render(){
     const dupClaims = duplicateClaimKeys(p);
     const current = hist.length ? hist[hist.length-1] : null;
     const delivered = p.delivery && p.delivery.delivered;
-    let badge = '<span class="badge gray">Pendiente</span>';
-    if(delivered) badge = '<span class="badge entregado">✅ ENTREGADO</span>';
-    if(isStaffPax(p)) badge = '<span class="badge gray" style="background:#E8EEF3; color:#34495E;">👔 ' + escapeHtml(String(p.tipo || 'STAFF').toUpperCase()) + '</span> ' + badge;
+    let badge = delivered ? '<span class="badge entregado">✅ Entregado</span>' : '<span class="badge gray" style="color:#34495E;">Pendiente</span>';
+    if(isStaffPax(p)) badge = '<span class="badge staff">👔 ' + escapeHtml(String(p.tipo || 'STAFF').toUpperCase()) + '</span> ' + badge;
+    { const sn = sameNameCount(p); if(sn > 1) badge += ' <span class="badge" style="background:#FFF4D6; color:#8A5A00;" title="Hay ' + sn + ' personas con este mismo nombre en el booking (ej. padre e hijo). Si es un error de carga, elimina el que sobra desde Más ▾.">👥 Mismo nombre ×' + sn + '</span>'; }
+    { const vv = paxTags(p).vip; if(vv) badge += ' <span class="badge ' + (vv === '3VIP' ? 'vip3' : 'vip') + '">★ ' + escapeHtml(vv) + '</span>'; }
     if(claimsArr.length) badge += ' <span class="badge coral">' + (claimsArr.length - dupClaims.length) + ' reclamo(s)</span>';
     if(hist.length > 1){
       const prev = hist[hist.length-2];
@@ -4460,10 +4688,12 @@ function render(){
     }
     const flags = effFlags(p);
     const hk = paxHotelKey(p);
-    if(hk) badge += ' <span class="badge hotel">🏨 ' + escapeHtml(hotelLabelKey(hk, hotelNameOf(p))) + (p.hotelManual ? ' ✎' : '') + '</span>';
     const pcont = paxContingency(p);
-    if(pcont) badge += contNotified(p) ? ' <span class="badge contok">📣 Avisado nueva hora</span>' : ' <span class="badge contpend">⏰ Avisar nueva hora</span>';
-    badge += hasApp(p) ? ' <span class="badge app">📲 App instalada</span>' : ' <span class="badge noapp">📵 Sin app</span>';
+    if(pcont && contNotified(p)) badge += ' <span class="badge contok">📣 Avisado nueva hora</span>';
+    { const an = appNoOf(p);
+      badge += hasApp(p) ? ' <span class="badge app">📲 App instalada</span>'
+        : (an ? ' <span class="badge noapp" style="background:#FDF1E4; color:#8A4B12;" title="' + escapeHtml(an.note||'') + '">🚫 Sin app: ' + escapeHtml((APP_NO[an.reason] || an.reason).replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/, '')) + '</span>'
+        : ' <span class="badge noapp">📵 Sin app</span>'); }
     if(flags.earlyCI)   badge += ' <span class="badge eci">🛎 Early check-in</span>';
     if(flags.preLand)   badge += ' <span class="badge preland">🧳 Pre land</span>';
     if(flags.postLand)  badge += ' <span class="badge postland">🏨 Post land</span>';
@@ -4490,22 +4720,22 @@ function render(){
     // comidas especiales con ⚠ (rojo).
     const tags = paxTags(p);
     const specialParts = [];
-    if(tags.vip) specialParts.push('<span style="color:#0F2A43;">★ ' + tags.vip + '</span>');
     if(tags.venetian) specialParts.push('<span style="color:#1E8449;">VENETIAN PAX</span>');
     if(tags.birthday !== null) specialParts.push('<span style="color:var(--coral);">BIRTHDAY' + (tags.birthday ? ' ' + escapeHtml(tags.birthday) : '') + ' <span style="display:inline-block; transform:translateY(1px);">🕯️</span></span>');
     tags.meals.forEach(c => specialParts.push('<span style="color:var(--coral);">⚠ ' + escapeHtml(c) + '</span>'));
     const specialWarning = specialParts.length
-      ? '<div style="margin-top:2px; font-size:12.5px; font-weight:700; letter-spacing:.2px;">' + specialParts.join('&nbsp;&nbsp;&nbsp;') + '</div>' : '';
+      ? '<div class="pax-special">' + specialParts.join('&nbsp;&nbsp;&nbsp;') + '</div>' : '';
     const arr = arrivalInfo(p, it);
     const travelBits = [];
-    if(p.flight) travelBits.push('✈ Vuelo ' + escapeHtml(p.flight));
+    if(p.flight) travelBits.push('✈️ ' + escapeHtml(p.flight));
     if(pickUpOf(p)) travelBits.push('🕐 Pick up ' + escapeHtml(pickUpOf(p)));
     if(p.bus) travelBits.push('🚌 ' + escapeHtml(busLabel(p)));
-    if(p.roomConfig) travelBits.push('🛏 Hab. ' + escapeHtml(p.roomConfig));
+    if(p.roomConfig) travelBits.push('🛏️ ' + escapeHtml(p.roomConfig));
+    if(hk) travelBits.push('🏨 ' + escapeHtml(hotelLabelKey(hk, hotelNameOf(p))) + (p.hotelManual ? ' ✎' : ''));
     if(arr.iso) travelBits.push('🛬 Llega SCL ' + fmtShortISO(arr.iso) + (arr.rel !== null ? ' (' + (arr.rel === 0 ? 'embarque' : 'Día ' + arr.rel) + ')' : ''));
     else if(arr.rel !== null) travelBits.push('🛬 Llega SCL Día ' + arr.rel);
     const travelInfo = travelBits.length
-      ? '<div style="margin-top:3px; font-size:11.5px; color:var(--muted); font-weight:600;">' + travelBits.join(' &nbsp;·&nbsp; ') + '</div>' : '';
+      ? '<div class="pax-travel">' + travelBits.map(t => '<span>' + t + '</span>').join('') + '</div>' : '';
 
     const histHtml = hist.length ? hist.slice().reverse().map(h=>
       '<div class="history-item">Update ' + h.batch + ' — <strong>' + h.cabin + '</strong> — ' + h.ts + '</div>'
@@ -4524,54 +4754,70 @@ function render(){
       : '';
     const contHtml = pcont ? contCardHtml(p, key, pcont) : '';
 
-    return '<div class="pax-card"' + (hasRequirement(p) ? ' style="background:#D9EEFA; border-color:#9CCBE6;"' : '') + '>' +
+    const ro = isReadOnly();
+    const moreOpen = paxMoreOpen.has(key);
+    const comps = Object.keys(passengersDb).filter(k => k !== key && passengersDb[k] && String(passengersDb[k].booking||'').trim() && String(passengersDb[k].booking||'').trim() === String(p.booking||'').trim());
+    const compBtns = comps.map(k => '<button class="btn small comp" title="Ir a la tarjeta del acompañante" onclick="goCompanion(\'' + k + '\')">👥 ' + escapeHtml(displayName(passengersDb[k])) + '</button>').join('');
+    const moreBtns = ro ? '' :
+      '<button class="btn secondary small" onclick="openClaimModal(\'' + key + '\')">Agregar reclamo/req.</button>' +
+      '<button class="btn ghost small" onclick="openReqModal(\'' + key + '\')">📝 Requerimientos</button>' +
+      '<button class="btn ghost small" style="color:#C0170F; border-color:#E8A39E;" onclick="openRedNote(\'' + key + '\')">📌 ' + (hasRedNote(p) ? 'Editar comentario' : 'Comentario') + '</button>' +
+      '<button class="btn ghost small" onclick="openHotelModal(\'' + key + '\')">🏨 Cambiar hotel</button>' +
+      '<button class="btn ghost small" style="color:#7A4A00; border-color:#E9C98A;" onclick="openLuggage(\'' + key + '\')">🧳 ' + (hasLuggage(p) ? 'Ver maletas en custodia' : 'Maletas en custodia') + '</button>' +
+      (delivered ? '<button class="btn ghost small" title="Ya fue entregado. Úsalo solo si hay que volver a entregar (por ejemplo, cambió la cabina)." onclick="openDeliverModal(\'' + key + '\')">↻ Entregar de nuevo</button>' : '') +
+      (visa ? '' : '<button class="btn ghost small" onclick="markVisaRequired(\'' + key + '\')">＋ Marcar visa</button>') +
+      (hasApp(p) ? '<button class="btn ghost small" onclick="toggleApp(\'' + key + '\', false)">↩ Desmarcar app</button>' : '') +
+      (flags.landCancelled ? '' : '<button class="btn ghost small" style="color:#B0281A; border-color:#E8A39E;" onclick="removePax(\'' + key + '\')">🗑 Eliminar pasajero</button>');
+    const mainBtns =
+      (ro ? '' : (delivered ? '' : '<button class="btn small deliver" onclick="openDeliverModal(\'' + key + '\')">✔ Marcar entrega</button>')) +
+      '<button class="btn small guide" onclick="openGuide(\'' + key + '\')">📋 Guía de bienvenida</button>' +
+      '<button class="btn small qr" onclick="openQr(\'' + key + '\')">📱 QR</button>' +
+      (ro ? '' : (hasApp(p)
+        ? '<span class="badge app" style="font-size:12px; padding:6px 12px;">📲 App instalada</span>'
+        : (appNoOf(p)
+          ? '<button class="btn ghost small" style="color:#8A4B12; border-color:#EBC39A;" onclick="openAppModal(\'' + key + '\')">🚫 No instala · cambiar</button>'
+          : '<button class="btn small appok" onclick="openAppModal(\'' + key + '\')">📲 App</button>'))) +
+      (!ro && visa ? '<button class="btn visa small" onclick="openVisaModal(\'' + key + '\')">🛂 Visa</button>' : '') +
+      (!ro && flags.landCancelled ? '<button class="btn danger small" onclick="removePax(\'' + key + '\')">🗑 Eliminar (cancelado)</button>' : '') +
+      compBtns +
+      (ro ? '<span class="counter">👁 Solo lectura</span>' : '');
+
+    return '<div class="pax-card" id="pc_' + cardIdOf(key) + '"' + (hasRequirement(p) ? ' style="background:#D9EEFA; border-color:#9CCBE6;"' : '') + '>' +
       '<div class="pax-top">' +
-        '<div>' +
+        '<div style="flex:1; min-width:220px;">' +
           '<div class="pax-name">' + escapeHtml(displayName(p)) + (p.phone ? ' <span title="Ver teléfono" style="cursor:pointer; font-size:15px;" onclick="togglePhone(this)">📞</span>' : '') + '</div>' +
           (p.phone ? '<div class="pax-phone" style="display:none; margin-top:4px;">' + phoneActionsHtml(p.phone) + '</div>' : '') +
-          '<div class="pax-booking">Booking: ' + escapeHtml(p.booking) + '</div>' +
+          '<div class="pax-booking">Booking ' + escapeHtml(p.booking) + '</div>' +
           travelInfo +
-          specialWarning +
-          redNoteHtml(p, key) +
         '</div>' +
         '<div style="text-align:right;">' +
           '<div class="cabin-label">Cabina actual</div>' +
           '<div class="cabin-now">' + (current ? current.cabin : '—') + '</div>' +
           (p.cormorantRoom
-            ? '<div style="margin-top:6px; font-size:12px; font-weight:700; color:#0F2A43;' + (isReadOnly() ? '' : ' cursor:pointer;') + '"' + (isReadOnly() ? '' : ' onclick="openReqModal(\'' + key + '\')"') + '><span style="font-weight:600; color:var(--muted);">Hab. Cormorant</span> ' + escapeHtml(p.cormorantRoom) + '</div>'
-            : (isReadOnly() ? '' : '<div style="margin-top:6px; font-size:11px; color:var(--muted); cursor:pointer; text-decoration:underline;" onclick="openReqModal(\'' + key + '\')">＋ Hab. Cormorant</div>')) +
+            ? '<div style="margin-top:6px; font-size:12px; font-weight:700; color:#0F2A43;' + (ro ? '' : ' cursor:pointer;') + '"' + (ro ? '' : ' onclick="openReqModal(\'' + key + '\')"') + '><span style="font-weight:600; color:var(--muted);">Hab. Cormorant</span> ' + escapeHtml(p.cormorantRoom) + '</div>'
+            : (ro ? '' : '<div class="small-link" style="margin-top:6px; cursor:pointer; text-decoration:underline;" onclick="openReqModal(\'' + key + '\')">＋ Hab. Cormorant</div>')) +
         '</div>' +
       '</div>' +
-      '<div>' + badge + '</div>' +
+      '<div class="pax-badges">' + badge + '</div>' +
+      specialWarning +
+      redNoteHtml(p, key) +
+      (hasLuggage(p) ? '<div style="margin-top:6px; background:' + (p.luggageStore.done ? '#F1F1F1' : '#FFF4D6') + '; border:1px solid ' + (p.luggageStore.done ? '#D5D5D5' : '#E9C98A') + '; border-radius:8px; padding:6px 10px; font-size:12.5px; cursor:' + (ro ? 'default' : 'pointer') + ';"' + (ro ? '' : ' onclick="openLuggage(\'' + key + '\')"') + '>' +
+        '<b style="color:#7A4A00;">🧳 ' + (p.luggageStore.done ? 'Maleta entregada' : 'Maletas en custodia') + '</b> ' + escapeHtml(lgSummary(p.luggageStore)) + (p.luggageStore.hasPhoto ? ' · 📷' : '') +
+        (p.luggageStore.notes ? '<div style="color:#1C344D; margin-top:2px;">' + escapeHtml(p.luggageStore.notes) + '</div>' : '') + '</div>' : '') +
       contHtml +
       mgWarn +
       visaNeed +
-      deliveryInfo +
-      appInfo +
-      '<span class="history-toggle" onclick="toggleHistory(this)">Ver historial de cabina (' + hist.length + ')</span>' +
-      '<div class="history-list">' + histHtml + '</div>' +
+      '<div class="pax-meta">' +
+        (delivered ? '✅ Entregado por <strong>' + escapeHtml(p.delivery.staff||'') + '</strong> · ' + escapeHtml(p.delivery.ts||'') + ' · cabina informada <strong>' + escapeHtml(p.delivery.cabin||'') + '</strong> · ' : '') +
+        (hasApp(p) ? '📲 App: ' + escapeHtml(p.appInstalled.staff||'') + ' · ' : '') +
+        '<span class="history-toggle" onclick="toggleHistory(this)">Ver historial de cabina (' + hist.length + ')</span>' +
+        '<div class="history-list">' + histHtml + '</div>' +
+      '</div>' +
       claimsHtml +
-      '<div class="pax-actions" style="margin-top:8px;"><button class="btn small" style="background:#0F2A43;" onclick="openGuide(\'' + key + '\')">📋 Guía de bienvenida</button><button class="btn small" style="background:#0E6B62;" onclick="openQr(\'' + key + '\')">📱 QR</button></div>' +
-      (isReadOnly()
-        ? '<div class="counter" style="margin-top:8px;">👁 Solo lectura</div>'
-        : (
-      '<div class="pax-actions">' +
-        (delivered
-          ? '<button class="btn ghost small" title="Ya fue entregado. Úsalo solo si hay que volver a entregar (por ejemplo, cambió la cabina)." onclick="openDeliverModal(\'' + key + '\')">↻ Entregar de nuevo</button>'
-          : '<button class="btn small" onclick="openDeliverModal(\'' + key + '\')">Marcar entrega</button>') +
-        '<button class="btn secondary small" onclick="openClaimModal(\'' + key + '\')">Agregar reclamo/req.</button>' +
-        '<button class="btn ghost small" onclick="openReqModal(\'' + key + '\')">📝 Requerimientos</button>' +
-        '<button class="btn ghost small" style="color:#C0170F; border-color:#E8A39E;" onclick="openRedNote(\'' + key + '\')">📌 ' + (hasRedNote(p) ? 'Editar comentario' : 'Comentario') + '</button>' +
-        '<button class="btn ghost small" onclick="openHotelModal(\'' + key + '\')">🏨 Cambiar hotel</button>' +
-        (hasApp(p)
-          ? '<button class="btn ghost small" onclick="toggleApp(\'' + key + '\', false)">↩ Desmarcar app</button>'
-          : '<button class="btn small" style="background:#1E8449;" onclick="toggleApp(\'' + key + '\', true)">📲 Instaló la app</button>') +
-        (flags.landCancelled ? '<button class="btn danger small" onclick="removePax(\'' + key + '\')">🗑 Eliminar (cancelado)</button>' : '') +
-        (visa
-          ? '<button class="btn visa small" onclick="openVisaModal(\'' + key + '\')">🛂 Visa</button>'
-          : '<button class="btn ghost small" onclick="markVisaRequired(\'' + key + '\')">＋ visa</button>') +
-      '</div>'
-      )) +
+      '<div class="pax-actions" style="align-items:center;">' + mainBtns +
+        (moreBtns ? '<button class="btn ghost small more" onclick="togglePaxMore(this, \'' + key + '\')">' + (moreOpen ? 'Menos ▴' : 'Más ▾') + '</button>' : '') +
+      '</div>' +
+      (moreBtns ? '<div class="more-panel' + (moreOpen ? ' open' : '') + '">' + moreBtns + '</div>' : '') +
     '</div>';
   }).join('');
 }
@@ -4594,6 +4840,174 @@ function togglePhone(el){
 function toggleHistory(el){
   const box = el.nextElementSibling;
   box.classList.toggle('open');
+}
+// v88e: filtro por vuelo
+function normFlight(f){ return String(f||'').toUpperCase().replace(/\s+/g,' ').trim(); }
+function updateFlightFilter(list){
+  const sel = document.getElementById('flightFilter'); if(!sel) return '';
+  const cur = sel.value, cnt = {};
+  list.forEach(p => { const f = normFlight(p.flight) || '(sin vuelo)'; cnt[f] = (cnt[f]||0) + 1; });
+  const fl = Object.keys(cnt).sort((a,b) => (a === '(sin vuelo)') - (b === '(sin vuelo)') || a.localeCompare(b, 'es', {numeric:true}));
+  sel.innerHTML = '<option value="">✈️ Vuelo: todos (' + list.length + ')</option>' +
+    fl.map(f => '<option value="' + escapeHtml(f === '(sin vuelo)' ? '__none' : f) + '">✈️ ' + escapeHtml(f) + ' (' + cnt[f] + ')</option>').join('');
+  sel.value = cur; if(sel.value !== cur) sel.value = '';
+  return sel.value === '__none' ? '__none' : sel.value;
+}
+/* v88g — MALETAS EN CUSTODIA
+   passengers/<k>/luggageStore = {ticket, bags, returnDate, dest, destOther, notes, done, hasPhoto, staff, ts}
+   luggagePhotos/<k> = {data, ts, staff}   (foto del ticket, aparte: se baja solo al abrir) */
+const LG_DEST = {aeropuerto:'✈️ Aeropuerto', mandarin:'🏨 Mandarin Oriental', ritz:'🏨 The Ritz-Carlton'};
+let lgKey = null, lgPhoto = null, lgPhotoDirty = false;
+function hasLuggage(p){ return !!(p && p.luggageStore && (p.luggageStore.ticket || p.luggageStore.dest || p.luggageStore.returnDate || p.luggageStore.notes || p.luggageStore.hasPhoto || p.luggageStore.bags)); }
+function lgDestText(l){ return l.dest === 'otro' ? ('📍 ' + (l.destOther || 'Otro')) : (LG_DEST[l.dest] || ''); }
+function lgDateText(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m ? (+m[3]) + '-' + MONTH_ABBR[+m[2]-1].toLowerCase() : (iso||''); }
+function lgSummary(l, plain){
+  const a = [];
+  if(l.bags) a.push(l.bags + (String(l.bags) === '1' ? ' maleta' : ' maletas'));
+  if(l.ticket) a.push('ticket ' + l.ticket);
+  if(l.returnDate) a.push('regresa ' + lgDateText(l.returnDate));
+  const d = lgDestText(l); if(d) a.push('→ ' + (plain ? d.replace(/^\S+\s/, '') : d));
+  return a.join(' · ');
+}
+function lgRenderPhoto(data, msg){
+  const box = document.getElementById('lgPhotoBox');
+  box.innerHTML = data ? '<img src="' + data + '" style="max-width:100%; max-height:40vh; border-radius:8px; border:1px solid #C9D3DB; cursor:zoom-in;" onclick="window.open().document.write(\'<img src=&quot;' + data + '&quot; style=&quot;max-width:100%&quot;>\')">' : '<span class="counter">' + (msg || 'Sin foto del ticket') + '</span>';
+  document.getElementById('lgTakeBtn').textContent = data ? '📷 Repetir foto' : '📷 Sacar foto al ticket';
+  document.getElementById('lgDelPhotoBtn').style.display = data ? '' : 'none';
+}
+function openLuggage(key){
+  if(isReadOnly()){ alert('Tu rol es de solo lectura.'); return; }
+  if(!staffName){ alert('Primero ingresa tu nombre.'); return; }
+  const p = passengersDb[key]; if(!p) return;
+  lgKey = key; lgPhoto = null; lgPhotoDirty = false;
+  const l = p.luggageStore || {};
+  document.getElementById('lgPax').innerHTML = '<strong>' + escapeHtml(displayName(p)) + '</strong> — Booking ' + escapeHtml(p.booking||'') + (l.staff ? '<br>Registrado por ' + escapeHtml(l.staff) + ' — ' + escapeHtml(l.ts||'') : '');
+  document.getElementById('lgTicket').value = l.ticket || '';
+  document.getElementById('lgBags').value = l.bags || '';
+  document.getElementById('lgReturn').value = l.returnDate || '';
+  document.getElementById('lgDest').value = l.dest || '';
+  document.getElementById('lgDestOther').value = l.destOther || '';
+  document.getElementById('lgDestOtherBox').style.display = l.dest === 'otro' ? '' : 'none';
+  document.getElementById('lgNotes').value = l.notes || '';
+  document.getElementById('lgDone').checked = !!l.done;
+  document.getElementById('lgRemoveBtn').style.display = hasLuggage(p) ? '' : 'none';
+  const sb = document.getElementById('lgSaveBtn'); sb.disabled = false; sb.textContent = 'Guardar';
+  openModal('luggageModal');
+  if(l.hasPhoto){
+    lgRenderPhoto(null, 'Cargando foto…');
+    opRef(currentVoyage, 'luggagePhotos/'+key).once('value').then(snap => {
+      if(lgKey !== key || lgPhotoDirty) return;
+      const v = snap.val(); lgPhoto = v && v.data || null; lgRenderPhoto(lgPhoto, v ? '' : 'No encontré la foto');
+    }).catch(() => { if(lgKey === key) lgRenderPhoto(null, 'No pude cargar la foto'); });
+  } else lgRenderPhoto(null);
+}
+async function handleLuggagePhoto(e){
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  lgRenderPhoto(null, 'Procesando foto…');
+  try{
+    let data = await compressImage(file, 1400, 0.7);
+    if(data.length > 900000) data = await compressImage(file, 1200, 0.55);
+    if(data.length > 1400000){ alert('La imagen sigue muy pesada. Prueba sacando la foto más cerca.'); lgRenderPhoto(lgPhoto); return; }
+    lgPhoto = data; lgPhotoDirty = true; lgRenderPhoto(data);
+  }catch(err){ alert('No pude procesar la imagen.'); lgRenderPhoto(lgPhoto); }
+}
+function lgClearPhoto(){ lgPhoto = null; lgPhotoDirty = true; lgRenderPhoto(null); }
+async function saveLuggage(){
+  const key = lgKey; const p = passengersDb[key]; if(!p) return;
+  const prev = p.luggageStore || {};
+  const ts = nowStr();
+  const l = {
+    ticket: document.getElementById('lgTicket').value.trim(),
+    bags: document.getElementById('lgBags').value.trim(),
+    returnDate: document.getElementById('lgReturn').value,
+    dest: document.getElementById('lgDest').value,
+    destOther: document.getElementById('lgDest').value === 'otro' ? document.getElementById('lgDestOther').value.trim() : '',
+    notes: document.getElementById('lgNotes').value.trim(),
+    done: document.getElementById('lgDone').checked,
+    hasPhoto: lgPhotoDirty ? !!lgPhoto : !!prev.hasPhoto,
+    staff: prev.staff || staffName, ts: prev.ts || ts
+  };
+  if(l.done && !prev.done){ l.doneBy = staffName; l.doneTs = ts; } else if(l.done){ l.doneBy = prev.doneBy || ''; l.doneTs = prev.doneTs || ''; }
+  if(prev.staff){ l.editBy = staffName; l.editTs = ts; }
+  const updates = {['passengers/'+key+'/luggageStore']: l};
+  if(lgPhotoDirty) updates['luggagePhotos/'+key] = lgPhoto ? {data: lgPhoto, ts, staff: staffName} : null;
+  const sb = document.getElementById('lgSaveBtn'); sb.disabled = true; sb.textContent = 'Guardando…';
+  try{
+    await commitUpdates(updates);
+    logActivity(l.done && !prev.done ? 'Maleta en custodia entregada' : 'Maletas en custodia', lgSummary(l, true), displayName(p));
+    lgKey = null; lgPhoto = null; lgPhotoDirty = false;
+    closeModal('luggageModal');
+  }catch(e){ sb.disabled = false; sb.textContent = 'Guardar'; alert('No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); }
+}
+async function removeLuggage(){
+  const key = lgKey; const p = passengersDb[key]; if(!p) return;
+  if(!confirm('¿Borrar el registro de maletas en custodia de ' + displayName(p) + '? (también la foto del ticket)')) return;
+  try{
+    await commitUpdates({['passengers/'+key+'/luggageStore']: null, ['luggagePhotos/'+key]: null});
+    logActivity('Maletas en custodia borrado', '', displayName(p));
+    lgKey = null; closeModal('luggageModal');
+  }catch(e){ alert('No se pudo borrar. Revisa tu conexión.'); }
+}
+// v88f: desplegable de filtros
+function toggleFilters(force){
+  const g = document.getElementById('filterGrid'); if(!g) return;
+  const open = force !== undefined ? force : g.style.display === 'none';
+  g.style.display = open ? '' : 'none';
+  try{ localStorage.setItem('hpt_filters_open', open ? '1' : '0'); }catch(e){}
+  updateFiltersBtn();
+}
+function activeFilterCount(){
+  let n = 0;
+  document.querySelectorAll('#filterGrid select').forEach(sel => { if(sel.selectedIndex > 0) n++; });
+  document.querySelectorAll('#filterGrid input[type=checkbox]').forEach(c => { if(c.checked) n++; });
+  return n;
+}
+function updateFiltersBtn(){
+  const b = document.getElementById('filtersBtn'), g = document.getElementById('filterGrid'); if(!b || !g) return;
+  const n = activeFilterCount(), open = g.style.display !== 'none';
+  b.textContent = '🔎 Filtros' + (n ? ' (' + n + ' activo' + (n > 1 ? 's' : '') + ')' : '') + (open ? ' ▴' : ' ▾');
+  b.style.background = n ? '#B0281A' : '#2563A8';
+  const cb = document.getElementById('clearFiltersBtn');
+  if(cb) cb.style.display = (n || (document.getElementById('searchBox')||{}).value) ? '' : 'none';
+}
+try{ if(localStorage.getItem('hpt_filters_open') === '1') setTimeout(() => toggleFilters(true), 0); }catch(e){}
+// v88c: limpiar filtros
+function clearPaxFilters(){
+  const sb = document.getElementById('searchBox'); if(sb) sb.value = '';
+  document.querySelectorAll('.filter-grid input[type=checkbox]').forEach(c => c.checked = false);
+  document.querySelectorAll('.filter-grid select').forEach(sel => sel.selectedIndex = 0);
+  const tf = document.getElementById('tipoFilter'); if(tf) tf.value = 'guest';
+  render();
+}
+// v88b: botón 👥 acompañante → lleva a su tarjeta
+function cardIdOf(key){ return String(key).replace(/[^A-Za-z0-9_-]/g, '_'); }
+function goCompanion(k){
+  let el = document.getElementById('pc_' + cardIdOf(k));
+  if(!el){
+    // No está en la lista visible (por filtros): se busca por su booking
+    const p = passengersDb[k]; if(!p) return;
+    const sb = document.getElementById('searchBox'); if(sb) sb.value = p.booking || p.apellido || '';
+    const bar = sb ? sb.closest('.panel') : null;
+    if(bar){
+      bar.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false);
+      bar.querySelectorAll('select').forEach(sel => { if(sel.id === 'tipoFilter') sel.value = 'all'; else sel.selectedIndex = 0; });
+    }
+    render();
+    el = document.getElementById('pc_' + cardIdOf(k));
+  }
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
+}
+// v88: menú "Más" de cada tarjeta (se recuerda abierto aunque la lista se redibuje)
+const paxMoreOpen = new Set();
+function togglePaxMore(btn, key){
+  const panel = btn.closest('.pax-card').querySelector('.more-panel');
+  const open = !panel.classList.contains('open');
+  panel.classList.toggle('open', open);
+  btn.textContent = open ? 'Menos ▴' : 'Más ▾';
+  if(open) paxMoreOpen.add(key); else paxMoreOpen.delete(key);
 }
 function escapeHtml(s){
   return (s||'').toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -4643,6 +5057,7 @@ function openDeliverModal(key){
           if(done){
             return '<div style="margin-top:6px;">✅ ' + escapeHtml(displayName(c)) +
               ' — ya entregado (' + escapeHtml(c.delivery.staff||'') + ', ' + escapeHtml(c.delivery.ts||'') + ')' +
+              (hasApp(c) ? '' : '<label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:3px 0 0 0; font-size:12px; color:var(--ink); font-weight:400; text-transform:none; letter-spacing:0;"><input type="checkbox" class="app-check" value="' + k + '"> 📲 ¿Tiene la app instalada?</label>') +
               compVisaWarn + '</div>';
           }
           return '<div style="margin-top:6px;">' +
@@ -4650,6 +5065,8 @@ function openDeliverModal(key){
               '<input type="checkbox" class="comp-check" value="' + k + '" style="margin-top:2px;">' +
               '<span>Marcar entrega también a <strong>' + escapeHtml(displayName(c)) + '</strong></span>' +
             '</label>' +
+            (hasApp(c) ? '<div style="margin:3px 0 0 22px; font-size:12px; color:#0B8F6A;">📲 Ya tiene la app</div>'
+              : '<label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:3px 0 0 22px; font-size:12px; color:var(--ink); font-weight:400; text-transform:none; letter-spacing:0;"><input type="checkbox" class="app-check" value="' + k + '"> 📲 ¿Tiene la app instalada?</label>') +
             compVisaWarn +
           '</div>';
         }).join('') +
@@ -4658,6 +5075,8 @@ function openDeliverModal(key){
   } else {
     box.innerHTML = '';
   }
+  // v88b: pregunta por la app del pasajero principal
+  if(!hasApp(p)) box.innerHTML = '<label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0 0 10px; padding:8px 10px; background:#E9F7F1; border-radius:8px; font-size:13px; color:var(--ink); font-weight:600; text-transform:none; letter-spacing:0;"><input type="checkbox" class="app-check" value="' + key + '"> 📲 ¿' + escapeHtml(displayName(p)) + ' tiene la app instalada?</label>' + box.innerHTML;
   openModal('deliverModal');
 }
 async function confirmDeliver(){
@@ -4672,8 +5091,11 @@ async function confirmDeliver(){
     const current = hist.length ? hist[hist.length-1].cabin : '';
     updates['passengers/'+k+'/delivery'] = {delivered:true, cabin: current, staff: staffName, ts};
   });
+  const appKeys = [];
+  document.querySelectorAll('#deliverCompanions .app-check:checked').forEach(ch => { if(passengersDb[ch.value] && !hasApp(passengersDb[ch.value])){ appKeys.push(ch.value); updates['passengers/'+ch.value+'/appInstalled'] = {done:true, staff:staffName, ts}; } });
   try{
     await commitUpdates(updates);
+    appKeys.forEach(k => { const q = passengersDb[k]; if(q) logActivity('App instalada', 'marcada al entregar', displayName(q)); });
     targets.forEach(k => { const q = passengersDb[k]; if(q) logActivity('Entrega de información', 'Cabina informada: ' + ((getHistArray(q).slice(-1)[0] || {}).cabin || '—'), displayName(q)); });
   }catch(e){ alert('No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); }
   // Como ambos quedaron marcados como presentes en este mismo momento, es el
